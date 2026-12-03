@@ -53,12 +53,8 @@ function formatTime(ts) {
 
 function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
-// On iOS 17+, this lets sounds play even when the iPad is set to silent.
-function useLoudAudio() {
-  if (navigator.audioSession) {
-    try { navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
-  }
-}
+// Plays sound even on silent (see usePlaybackAudio in js/app.js).
+function useLoudAudio() { usePlaybackAudio(); }
 
 /* ---------- Sound helpers (speech + whistle) ---------- */
 
@@ -205,7 +201,7 @@ async function acquireWakeLock() {
 function askServiceWorker() {
   return new Promise((resolve) => {
     if (!('serviceWorker' in navigator)) return resolve(null);
-    const timer = setTimeout(() => resolve(null), 4000);
+    const timer = setTimeout(() => resolve(null), 10000);
     navigator.serviceWorker.ready.then((reg) => {
       navigator.serviceWorker.addEventListener('message', function onMsg(event) {
         if (event.data && event.data.type === 'status') {
@@ -256,7 +252,7 @@ const TESTS = [
   {
     id: 'speech',
     title: 'Spoken cues, hands-free',
-    how: 'Turn the volume up and tap Run. You will hear "Ready" now, then "Switch feet" ' +
+    how: 'Turn the volume up, try it on silent, and tap Run. You will hear "Ready" now, then "Switch feet" ' +
          '8 seconds later. Don\'t touch the screen in between, just like during a drill.',
     async run() {
       setResult('speech', 'running', 'Speaking…');
@@ -267,7 +263,7 @@ const TESTS = [
         await speak('Switch feet.');
         setLive('speech', '');
         setResult('speech', 'check',
-          'Voice: ' + (voice ? voice.name : 'default') + '. Both cues were sent.',
+          'Voice: ' + (voice ? voice.name : 'default') + '. Both cues were sent. ' + audioSessionNote(),
           'Did you hear "Ready", then "Switch feet" without touching anything?');
       } catch (e) {
         setLive('speech', '');
@@ -291,7 +287,7 @@ const TESTS = [
         // A speech problem is reported by test 2; here we only note it.
         const voiceNote = await speak('Ten seconds left.').then(() => 'the voice cue', (e) => 'NOT the voice cue (' + e.message + ')');
         setLive('audio', '');
-        setResult('audio', 'check', 'Both whistles played, and ' + voiceNote + '.',
+        setResult('audio', 'check', 'Both whistles played, and ' + voiceNote + '. ' + audioSessionNote(),
           'Did you hear both whistles, and the voice straight after the second one?');
       } catch (e) {
         setLive('audio', '');
@@ -316,15 +312,16 @@ const TESTS = [
         return setResult('offline', 'fail',
           'The offline helper is not running. Reload the page once with internet and try again.');
       }
+      const repairNote = status.repaired ? ' (' + status.repaired + ' missing files were just re-downloaded.)' : '';
       if (status.missing.length) {
         return setResult('offline', 'fail',
           'Missing offline files: ' + status.missing.join(', ') + '. Reload with internet and try again.');
       }
       if (!navigator.onLine) {
-        return setResult('offline', 'pass', 'Running with no internet right now. All ' + status.total + ' files are saved.');
+        return setResult('offline', 'pass', 'Running with no internet right now. All ' + status.total + ' files are saved.' + repairNote);
       }
       setResult('offline', 'waiting',
-        'All ' + status.total + ' files are saved on the iPad (version ' + status.version + '). ' +
+        'All ' + status.total + ' files are saved on the iPad (version ' + status.version + ').' + repairNote + ' ' +
         'Now: Airplane Mode on → swipe the app closed → reopen → open this checklist.');
     }
   },
@@ -593,6 +590,12 @@ function onAppHidden() {
     interruption.remainingMs = interruptionTimeLeft();
     interruption.hiddenAt = Date.now();
     if ('speechSynthesis' in window) speechSynthesis.cancel();
+    // Note the time, in case iPadOS closes the app while it's away.
+    try {
+      const marker = JSON.parse(localStorage.getItem(INTERRUPT_KEY)) || {};
+      marker.hiddenAt = interruption.hiddenAt;
+      localStorage.setItem(INTERRUPT_KEY, JSON.stringify(marker));
+    } catch (e) { /* ignore */ }
   }
 }
 
@@ -730,8 +733,12 @@ function checksOnLoad() {
   if (marker && marker.loadId !== LOAD_ID) {
     localStorage.removeItem(INTERRUPT_KEY);
     if (Date.now() - marker.startedAt < 15 * 60 * 1000) {
+      const away = marker.hiddenAt
+        ? 'It was in the background for about ' + Math.round((Date.now() - marker.hiddenAt) / 1000) +
+          ' seconds before you came back. '
+        : '';
       setResult('interruption', 'fail',
-        'The app was fully closed during the test and restarted from the beginning. ' +
+        'The app was fully closed during the test and restarted from the beginning. ' + away +
         '(If you swiped it closed yourself, just run the test again.)');
     }
   }

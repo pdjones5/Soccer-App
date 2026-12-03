@@ -9,7 +9,7 @@
   The browser only notices an update when this file's bytes change.
   The new version is picked up the next time the app is opened.
 */
-const VERSION = 'stage0-3';
+const VERSION = 'stage0-4';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [
@@ -53,7 +53,14 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
-      return fetch(req).catch(() => {
+      // Not saved yet: get it from the internet, and save a copy for next time.
+      return fetch(req).then((res) => {
+        if (res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      }).catch(() => {
         // Offline and not cached: for page loads, fall back to the home page.
         if (req.mode === 'navigate') return caches.match('index.html');
         return Response.error();
@@ -62,13 +69,31 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// The checklist page asks "what version are you, and is everything cached?"
-self.addEventListener('message', async (event) => {
-  if (!event.data || event.data.type !== 'status') return;
-  const cache = await caches.open(CACHE);
+// Which of the ASSETS are not in the cache?
+async function findMissing(cache) {
   const missing = [];
   for (const url of ASSETS) {
     if (!(await cache.match(url))) missing.push(url);
   }
-  event.source.postMessage({ type: 'status', version: VERSION, total: ASSETS.length, missing });
+  return missing;
+}
+
+// The checklist page asks "what version are you, and is everything saved?"
+// If files are missing (iOS can clear them), try to download them again.
+self.addEventListener('message', (event) => {
+  if (!event.data || event.data.type !== 'status') return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    let missing = await findMissing(cache);
+    let repaired = 0;
+    if (missing.length) {
+      try {
+        await cache.addAll(missing);
+        const stillMissing = await findMissing(cache);
+        repaired = missing.length - stillMissing.length;
+        missing = stillMissing;
+      } catch (e) { /* offline: can't repair now */ }
+    }
+    event.source.postMessage({ type: 'status', version: VERSION, total: ASSETS.length, missing, repaired });
+  })());
 });
