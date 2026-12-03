@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1f17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Footwork">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <title>iPad checklist · Footwork Mat</title>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="index.html">‹ Home</a>
+    <h1>iPad checklist</h1>
+    <span class="status-line" id="app-status"></span>
+  </header>
+
+  <!-- One chip per test. Filled in by js/checks.js -->
+  <section class="summary" id="summary" aria-label="Results summary"></section>
+
+  <!-- One card per test. Filled in by js/checks.js -->
+  <section class="cards" id="cards"></section>
+
+  <footer class="footer">
+    <span id="sw-version">Offline files: checking…</span>
+    <button class="small" id="reset-all">Clear all results</button>
+  </footer>
+
+  <!-- Full-screen countdown for the "visible from 6 feet" test -->
+  <div class="overlay timer-overlay" id="timer-overlay" hidden>
+    <div class="giant" id="timer-digits">0:30</div>
+    <button class="overlay-close" id="timer-stop">Stop</button>
+  </div>
+
+  <!-- Full-screen camera preview. Video stays on this iPad: nothing is recorded or sent. -->
+  <div class="overlay camera-overlay" id="camera-overlay" hidden>
+    <video id="camera-video" playsinline muted autoplay></video>
+    <div class="camera-info" id="camera-info"></div>
+    <button class="overlay-close" id="camera-stop">Close camera</button>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/checks.js"></script>
+</body>
+</html>
