@@ -23,6 +23,9 @@ const SAVE_TEST_KEY = 'footwork.savetest';
 const INTERRUPT_KEY = 'footwork.interrupttest';
 const CAM_TEST_KEY = 'footwork.camtest';
 
+// Which camera to use: 'environment' = back camera, 'user' = front (selfie) camera.
+const CAMERA_FACING = 'environment';
+
 // A random id for this page load, so "saved data" can tell old data from new.
 const LOAD_ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -388,7 +391,7 @@ const TESTS = [
 
       setResult('campermission', 'running', 'Asking for the camera…');
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: CAMERA_FACING }, audio: false });
         stream.getTracks().forEach((t) => t.stop());
       } catch (e) {
         const fix = e.name === 'NotAllowedError'
@@ -415,7 +418,7 @@ const TESTS = [
   {
     id: 'campreview',
     title: 'Camera preview',
-    how: 'Put the iPad on its stand by the mat first. Tap Run to see the front camera full screen. ' +
+    how: 'Put the iPad on its stand by the mat first. Tap Run to see the back camera full screen. ' +
          'Nothing is recorded or sent. Tap Close camera when done.',
     run() { openCamera(); }
   },
@@ -468,7 +471,7 @@ async function openCamera() {
   setResult('campreview', 'running', 'Starting camera…');
   try {
     cameraStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+      video: { facingMode: CAMERA_FACING, width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: false
     });
   } catch (e) {
@@ -478,16 +481,26 @@ async function openCamera() {
   video.srcObject = cameraStream;
   $('camera-overlay').hidden = false;
   video.onloadedmetadata = () => {
-    $('camera-info').textContent = 'Preview ' + video.videoWidth + '×' + video.videoHeight +
+    $('camera-info').textContent = cameraName() + ' camera · ' + video.videoWidth + '×' + video.videoHeight +
       ' · stays on this iPad, nothing is recorded';
   };
   try { await video.play(); } catch (e) { /* autoplay attribute usually covers this */ }
 }
 
+// "Back" or "Front", from what the iPad reports about the open camera.
+// If the back camera isn't available, iPadOS may quietly use the front one.
+function cameraName() {
+  const track = cameraStream && cameraStream.getVideoTracks()[0];
+  const facing = track && track.getSettings ? track.getSettings().facingMode : '';
+  if (facing === 'environment') return 'Back';
+  if (facing === 'user') return 'Front';
+  return 'Unknown';
+}
+
 function closeCamera() {
   if (cameraStream) cameraStream.getTracks().forEach((t) => t.stop());
   const video = $('camera-video');
-  const size = video.videoWidth ? video.videoWidth + '×' + video.videoHeight : 'unknown size';
+  const size = cameraName() + ' camera, ' + (video.videoWidth ? video.videoWidth + '×' + video.videoHeight : 'unknown size');
   cameraStream = null;
   video.srcObject = null;
   $('camera-overlay').hidden = true;

@@ -9,7 +9,7 @@
   The browser only notices an update when this file's bytes change.
   The new version is picked up the next time the app is opened.
 */
-const VERSION = 'stage0-2';
+const VERSION = 'stage0-3';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [

@@ -192,8 +192,7 @@ button.small { min-height: 40px; padding: 6px 14px; background: var(--line); col
 .camera-overlay video {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  transform: scaleX(-1);   /* mirror, like looking in a mirror */
+  object-fit: contain;      /* back camera: shown as-is, not mirrored */
 }
 .camera-info {
   position: absolute;
