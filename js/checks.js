@@ -120,6 +120,23 @@ function countdownLive(id, seconds, label) {
   });
 }
 
+/* ---------- Is there really an internet connection? ---------- */
+
+// navigator.onLine isn't reliable on iOS, so try to reach the website.
+// Returns true (internet), false (no internet) or null (too slow to tell).
+async function hasInternet() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    await fetch('manifest.webmanifest?ping=' + Date.now(), { cache: 'no-store', signal: controller.signal });
+    return true;
+  } catch (e) {
+    return e.name === 'AbortError' ? null : false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /* ---------- Camera permission state ---------- */
 
 // Returns "granted", "prompt", "denied", or "unknown" (if the iPad won't say).
@@ -300,7 +317,8 @@ const TESTS = [
   {
     id: 'offline',
     title: 'Works offline',
-    how: 'Tap Run (with internet). Then turn on Airplane Mode, swipe the app closed, ' +
+    how: 'Tap Run (with internet). Then turn on Airplane Mode and make sure Wi-Fi is off too ' +
+         '(Airplane Mode can leave Wi-Fi on). Swipe the app closed, ' +
          'reopen it, and come back to this page. It passes by itself.',
     async run() {
       if (!('serviceWorker' in navigator)) {
@@ -317,12 +335,12 @@ const TESTS = [
         return setResult('offline', 'fail',
           'Missing offline files: ' + status.missing.join(', ') + '. Reload with internet and try again.');
       }
-      if (!navigator.onLine) {
+      if (!navigator.onLine || (await hasInternet()) === false) {
         return setResult('offline', 'pass', 'Running with no internet right now. All ' + status.total + ' files are saved.' + repairNote);
       }
       setResult('offline', 'waiting',
         'All ' + status.total + ' files are saved on the iPad (version ' + status.version + ').' + repairNote + ' ' +
-        'Now: Airplane Mode on → swipe the app closed → reopen → open this checklist.');
+        'Now: Airplane Mode on AND Wi-Fi off → swipe the app closed → reopen → open this checklist.');
     }
   },
 
@@ -622,10 +640,24 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') onAppHidden(); else onAppVisible();
 });
 
-// Leaving this page on purpose (e.g. the Home link) isn't an interruption.
-window.addEventListener('pagehide', (e) => {
-  if (!e.persisted) localStorage.removeItem(INTERRUPT_KEY);
-});
+// During the interruption test, note every page event with its time, so if
+// iPadOS restarts the app we can see what happened just before.
+function logInterruptEvent(name) {
+  try {
+    const marker = JSON.parse(localStorage.getItem(INTERRUPT_KEY));
+    if (!marker || marker.loadId !== LOAD_ID) return;
+    marker.events = (marker.events || []).concat([{ name, t: Date.now() }]).slice(-12);
+    localStorage.setItem(INTERRUPT_KEY, JSON.stringify(marker));
+  } catch (e) { /* ignore */ }
+}
+document.addEventListener('visibilitychange', () => logInterruptEvent(document.visibilityState === 'hidden' ? 'went to background' : 'came back'));
+window.addEventListener('pagehide', (e) => logInterruptEvent(e.persisted ? 'page put on hold' : 'page closed'));
+window.addEventListener('pageshow', (e) => { if (e.persisted) logInterruptEvent('page restored'); });
+document.addEventListener('freeze', () => logInterruptEvent('page frozen'));
+document.addEventListener('resume', () => logInterruptEvent('page unfrozen'));
+
+// Leaving this page on purpose with the Home link isn't an interruption.
+document.querySelector('.back').addEventListener('click', () => localStorage.removeItem(INTERRUPT_KEY));
 
 /* ================================================================
    Drawing the page
@@ -723,9 +755,11 @@ function answer(id, yes) {
 
 function checksOnLoad() {
   // Offline: if this page opened with no internet, the offline test has passed.
-  if (!navigator.onLine) {
-    setResult('offline', 'pass', 'The app opened with no internet connection.');
-  }
+  hasInternet().then((online) => {
+    if (!navigator.onLine || online === false) {
+      setResult('offline', 'pass', 'The app opened with no internet connection.');
+    }
+  });
 
   // Interruption: did iPadOS close the app during the test last time?
   let marker = null;
@@ -737,8 +771,13 @@ function checksOnLoad() {
         ? 'It was in the background for about ' + Math.round((Date.now() - marker.hiddenAt) / 1000) +
           ' seconds before you came back. '
         : '';
+      const events = (marker.events || [])
+        .map((ev) => ev.name + ' (' + Math.round((ev.t - marker.startedAt) / 1000) + ' s)')
+        .join(', ');
       setResult('interruption', 'fail',
         'The app was fully closed during the test and restarted from the beginning. ' + away +
+        'What happened: test started (0 s)' + (events ? ', ' + events : '') +
+        ', then the app restarted (' + Math.round((Date.now() - marker.startedAt) / 1000) + ' s). ' +
         '(If you swiped it closed yourself, just run the test again.)');
     }
   }

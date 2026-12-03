@@ -9,7 +9,7 @@
   The browser only notices an update when this file's bytes change.
   The new version is picked up the next time the app is opened.
 */
-const VERSION = 'stage0-4';
+const VERSION = 'stage0-5';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [
@@ -48,7 +48,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  // "Is there internet?" checks must really go to the network, never the cache.
+  if (url.searchParams.has('ping')) return;
 
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
