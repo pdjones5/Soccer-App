@@ -21,6 +21,7 @@
 const RESULTS_KEY = 'footwork.checks.v1';
 const SAVE_TEST_KEY = 'footwork.savetest';
 const INTERRUPT_KEY = 'footwork.interrupttest';
+const CAM_TEST_KEY = 'footwork.camtest';
 
 // A random id for this page load, so "saved data" can tell old data from new.
 const LOAD_ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -53,6 +54,82 @@ function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 function useLoudAudio() {
   if (navigator.audioSession) {
     try { navigator.audioSession.type = 'playback'; } catch (e) { /* not supported */ }
+  }
+}
+
+/* ---------- Sound helpers (speech + whistle) ---------- */
+
+function pickVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = speechSynthesis.getVoices();
+  return voices.find((v) => v.lang === 'en-US' && v.localService) ||
+         voices.find((v) => v.lang && v.lang.startsWith('en')) || null;
+}
+
+// Say a short cue. Finishes when the speech ends, or after 5 seconds,
+// because iOS doesn't always report the end.
+function speak(text) {
+  return new Promise((resolve, reject) => {
+    if (!('speechSynthesis' in window)) return reject(new Error('Speech is not available on this device.'));
+    useLoudAudio();
+    const say = new SpeechSynthesisUtterance(text);
+    say.lang = 'en-US';
+    const voice = pickVoice();
+    if (voice) say.voice = voice;
+    const fallback = setTimeout(resolve, 5000);
+    say.onend = () => { clearTimeout(fallback); resolve(); };
+    say.onerror = (e) => { clearTimeout(fallback); reject(new Error('Speech error: ' + (e.error || 'unknown'))); };
+    speechSynthesis.speak(say);
+  });
+}
+
+// The whistle is loaded once when the page opens. Playing from memory lets the
+// first tap start it instantly, which iPadOS requires. The real app will do the
+// same thing. (Loading it as a blob also avoids a Safari problem with playing
+// audio from the offline cache.)
+let whistleUrl = null;
+const whistle = new Audio();
+
+function preloadWhistle() {
+  return fetch('audio/whistle.wav')
+    .then((res) => { if (!res.ok) throw new Error('Could not load the clip (' + res.status + ')'); return res.blob(); })
+    .then((blob) => { whistleUrl = URL.createObjectURL(blob); whistle.src = whistleUrl; })
+    .catch((e) => console.warn(e));
+}
+
+async function playWhistle() {
+  useLoudAudio();
+  if (!whistleUrl) await preloadWhistle();
+  if (!whistleUrl) throw new Error('The whistle clip is missing.');
+  whistle.currentTime = 0;
+  await whistle.play();
+  await new Promise((resolve) => {
+    whistle.onended = resolve;
+    setTimeout(resolve, 3000);
+  });
+}
+
+// Wait a number of seconds, showing "Next cue in 7…" on the card.
+function countdownLive(id, seconds, label) {
+  return new Promise((resolve) => {
+    let left = seconds;
+    setLive(id, label + ' ' + left + '…');
+    const t = setInterval(() => {
+      left -= 1;
+      if (left <= 0) { clearInterval(t); resolve(); } else setLive(id, label + ' ' + left + '…');
+    }, 1000);
+  });
+}
+
+/* ---------- Camera permission state ---------- */
+
+// Returns "granted", "prompt", "denied", or "unknown" (if the iPad won't say).
+async function cameraPermissionState() {
+  try {
+    const status = await navigator.permissions.query({ name: 'camera' });
+    return status.state;
+  } catch (e) {
+    return 'unknown';
   }
 }
 
@@ -175,62 +252,46 @@ const TESTS = [
   /* 2 ---------------------------------------------------------- */
   {
     id: 'speech',
-    title: 'Spoken cue',
-    how: 'Turn the volume up, tap Run, and listen for "Ready. Switch feet."',
-    run() {
-      if (!('speechSynthesis' in window)) {
-        return setResult('speech', 'fail', 'Speech is not available on this device.');
-      }
-      useLoudAudio();
-      speechSynthesis.cancel();
-      const say = new SpeechSynthesisUtterance('Ready. Switch feet.');
-      say.lang = 'en-US';
-      const voices = speechSynthesis.getVoices();
-      const voice = voices.find((v) => v.lang === 'en-US' && v.localService) ||
-                    voices.find((v) => v.lang && v.lang.startsWith('en'));
-      if (voice) say.voice = voice;
-      const voiceName = voice ? voice.name : 'default voice';
-
-      let finished = false;
-      const askUser = (note) => {
-        if (finished) return;
-        finished = true;
-        setResult('speech', 'check', 'Voice: ' + voiceName + '. ' + note,
-          'Did you hear "Ready. Switch feet." clearly?');
-      };
-      say.onend = () => askUser('Speech finished.');
-      say.onerror = (e) => {
-        finished = true;
-        setResult('speech', 'fail', 'Speech error: ' + (e.error || 'unknown') + ' (voice: ' + voiceName + ')');
-      };
+    title: 'Spoken cues, hands-free',
+    how: 'Turn the volume up and tap Run. You will hear "Ready" now, then "Switch feet" ' +
+         '8 seconds later. Don\'t touch the screen in between, just like during a drill.',
+    async run() {
       setResult('speech', 'running', 'Speaking…');
-      speechSynthesis.speak(say);
-      // iOS sometimes never reports "finished". Ask anyway after a few seconds.
-      setTimeout(() => askUser('(The iPad did not report the end of speech.)'), 6000);
+      try {
+        const voice = pickVoice();
+        await speak('Ready.');
+        await countdownLive('speech', 8, 'Next cue in');
+        await speak('Switch feet.');
+        setLive('speech', '');
+        setResult('speech', 'check',
+          'Voice: ' + (voice ? voice.name : 'default') + '. Both cues were sent.',
+          'Did you hear "Ready", then "Switch feet" without touching anything?');
+      } catch (e) {
+        setLive('speech', '');
+        setResult('speech', 'fail', e.message || String(e));
+      }
     }
   },
 
   /* 3 ---------------------------------------------------------- */
   {
     id: 'audio',
-    title: 'Sound clip',
-    how: 'Tap Run and listen for a short whistle. Try once with the iPad on silent too.',
+    title: 'Sound clip, hands-free',
+    how: 'Tap Run. A whistle plays now. 8 seconds later another whistle plays, ' +
+         'then "Ten seconds left", with no tap. Try once with the iPad on silent too.',
     async run() {
-      useLoudAudio();
       setResult('audio', 'running', 'Playing…');
       try {
-        // Load the clip as a blob first: Safari can't stream audio that comes
-        // from the offline cache, but it can always play a blob.
-        const res = await fetch('audio/whistle.wav');
-        if (!res.ok) throw new Error('Could not load the clip (' + res.status + ')');
-        const url = URL.createObjectURL(await res.blob());
-        const clip = new Audio(url);
-        clip.onended = () => {
-          URL.revokeObjectURL(url);
-          setResult('audio', 'check', 'The clip played to the end.', 'Did you hear the whistle?');
-        };
-        await clip.play();
+        await playWhistle();
+        await countdownLive('audio', 8, 'Next sound in');
+        await playWhistle();
+        // A speech problem is reported by test 2; here we only note it.
+        const voiceNote = await speak('Ten seconds left.').then(() => 'the voice cue', (e) => 'NOT the voice cue (' + e.message + ')');
+        setLive('audio', '');
+        setResult('audio', 'check', 'Both whistles played, and ' + voiceNote + '.',
+          'Did you hear both whistles, and the voice straight after the second one?');
       } catch (e) {
+        setLive('audio', '');
         setResult('audio', 'fail', 'Could not play: ' + (e.name || '') + ' ' + (e.message || e));
       }
     }
@@ -314,23 +375,39 @@ const TESTS = [
   /* 6 ---------------------------------------------------------- */
   {
     id: 'campermission',
-    title: 'Camera permission',
-    how: 'Tap Run and allow the camera when asked. The camera switches off straight away.',
+    title: 'Camera permission sticks',
+    how: 'Tap Run and allow the camera. Then swipe the app closed, reopen it, and tap Run again. ' +
+         'This checks whether the iPad asks every time the app opens. The camera switches off straight away.',
     async run() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         return setResult('campermission', 'fail', 'No camera access in this browser (the page must be on https).');
       }
+      const stateBefore = await cameraPermissionState();
+      let earlier = null;
+      try { earlier = JSON.parse(localStorage.getItem(CAM_TEST_KEY)); } catch (e) { earlier = null; }
+
       setResult('campermission', 'running', 'Asking for the camera…');
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
         stream.getTracks().forEach((t) => t.stop());
-        setResult('campermission', 'pass', 'Camera allowed. It was switched off straight away.');
       } catch (e) {
         const fix = e.name === 'NotAllowedError'
           ? ' Permission refused. To fix: Settings → Apps → Safari → Camera → Ask or Allow, then try again.'
           : '';
-        setResult('campermission', 'fail', 'Camera error: ' + e.name + '.' + fix);
+        return setResult('campermission', 'fail', 'Camera error: ' + e.name + '.' + fix);
       }
+
+      if (earlier && earlier.loadId !== LOAD_ID) {
+        // Second run, after a restart.
+        localStorage.removeItem(CAM_TEST_KEY);
+        return setResult('campermission', 'check',
+          'Camera allowed after a restart. Before asking, the iPad reported permission as "' + stateBefore + '".',
+          'Did the camera open this time WITHOUT a permission pop-up?');
+      }
+      localStorage.setItem(CAM_TEST_KEY, JSON.stringify({ loadId: LOAD_ID }));
+      setResult('campermission', 'waiting',
+        'Camera allowed (permission was "' + stateBefore + '" before asking). ' +
+        'Now swipe the app closed, reopen it, and tap Run again.');
     }
   },
 
@@ -338,11 +415,28 @@ const TESTS = [
   {
     id: 'campreview',
     title: 'Camera preview',
-    how: 'Tap Run to see the front camera full screen. Nothing is recorded or sent. Tap Close camera when done.',
+    how: 'Put the iPad on its stand by the mat first. Tap Run to see the front camera full screen. ' +
+         'Nothing is recorded or sent. Tap Close camera when done.',
     run() { openCamera(); }
   },
 
   /* 8 ---------------------------------------------------------- */
+  {
+    id: 'layout',
+    title: 'Fits on the stand',
+    how: 'Put the iPad on its stand in landscape and turn on Rotation Lock (Control Center). Then tap Run.',
+    run() {
+      const size = window.innerWidth + '×' + window.innerHeight;
+      if (!window.matchMedia('(orientation: landscape)').matches) {
+        return setResult('layout', 'fail', 'The screen is in portrait (' + size + '). Turn the iPad sideways and run again.');
+      }
+      setResult('layout', 'check',
+        'Landscape, ' + size + ' points, ' + (isInstalledApp() ? 'running as the Home Screen app' : 'inside Safari') + '.',
+        'On the stand, is this whole page easy to see, with nothing cut off, and are the buttons easy to tap?');
+    }
+  },
+
+  /* 9 ---------------------------------------------------------- */
   {
     id: 'timer',
     title: 'Timer readable at 6 ft',
@@ -350,11 +444,12 @@ const TESTS = [
     run() { openTimer(); }
   },
 
-  /* 9 ---------------------------------------------------------- */
+  /* 10 --------------------------------------------------------- */
   {
     id: 'interruption',
     title: 'Handles interruptions',
     how: 'Tap Run to start a 60-second timer. Then press Home or swipe up, wait 5 seconds, and come back. ' +
+         'Let the timer finish and listen for "Time". ' +
          'Also try locking the screen, or pulling down Control Center.',
     run() { startInterruptionTest(); }
   }
@@ -397,7 +492,7 @@ function closeCamera() {
   video.srcObject = null;
   $('camera-overlay').hidden = true;
   setResult('campreview', 'check', 'Preview was ' + size + '. Camera is now off.',
-    'Could you see yourself clearly, moving smoothly (not frozen)?');
+    'From the stand, could the camera see the whole mat and his feet, with smooth movement (not frozen)?');
 }
 
 /* ================================================================
@@ -437,6 +532,7 @@ const interruption = {
   resumedAt: 0,     // when the clock last started running
   hiddenAt: 0,      // when the app last went to the background
   awayCount: 0,
+  summary: '',      // what happened on the last return, shown at the end
   ticker: null
 };
 
@@ -465,10 +561,17 @@ function finishInterruptionTest() {
   clearInterval(interruption.ticker);
   interruption.running = false;
   localStorage.removeItem(INTERRUPT_KEY);
-  setLive('interruption', 'Timer finished.');
   if (interruption.awayCount === 0) {
-    setResult('interruption', 'fail', 'Timer finished, but you never left the app. Run it again and leave mid-way.');
+    setLive('interruption', 'Timer finished.');
+    return setResult('interruption', 'fail', 'Timer finished, but you never left the app. Run it again and leave mid-way.');
   }
+  // Say a cue at the end, to check sound still works after an interruption.
+  setLive('interruption', 'Timer finished. Saying "Time"…');
+  speak('Time.').catch(() => {}).then(() => {
+    setLive('interruption', '');
+    setResult('interruption', 'check', interruption.summary,
+      'Did the timer carry on from where it paused, and did you hear "Time" at the end?');
+  });
 }
 
 function onAppHidden() {
@@ -491,11 +594,11 @@ async function onAppVisible() {
     interruption.awayCount += 1;
     interruption.hiddenAt = 0;
     interruption.resumedAt = Date.now();   // resume the clock
-    setResult('interruption', 'check',
+    interruption.summary =
       'Came back after ' + (awayMs / 1000).toFixed(1) + ' s (' + interruption.awayCount + ' time' +
       (interruption.awayCount === 1 ? '' : 's') + '). Timer paused at ' + formatClock(interruption.remainingMs) +
-      ' and carried on from there. Screen kept on again: ' + wakeNote + '.',
-      'Did the timer pick up where it left off, with nothing stuck or doubled?');
+      ' and carried on from there. Screen kept on again: ' + wakeNote + '.';
+    setResult('interruption', 'running', interruption.summary + ' Let the timer finish, then listen for "Time".');
   }
 }
 
@@ -644,9 +747,11 @@ $('reset-all').addEventListener('click', async () => {
   localStorage.removeItem(RESULTS_KEY);
   localStorage.removeItem(SAVE_TEST_KEY);
   localStorage.removeItem(INTERRUPT_KEY);
+  localStorage.removeItem(CAM_TEST_KEY);
   try { await idbPut('savetest', null); } catch (e) { /* ignore */ }
   TESTS.forEach((t) => { setLive(t.id, ''); renderTest(t.id); });
 });
 
 buildPage();
 checksOnLoad();
+preloadWhistle();

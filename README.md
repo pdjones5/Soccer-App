@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
 | File | What it does |
 | --- | --- |
 | `index.html` | Home shell (links to the checklist) |
-| `checks.html`, `js/checks.js` | The iPad checklist: 9 tests with a pass/fail readout |
+| `checks.html`, `js/checks.js` | The iPad checklist: 10 tests with a pass/fail readout |
 | `js/app.js` | Shared code: turns on offline support, detects Home Screen mode |
 | `sw.js` | Service worker: keeps every file on the iPad so the app works offline |
 | `manifest.webmanifest`, `icons/` | Makes it installable (name, icon, landscape) |
