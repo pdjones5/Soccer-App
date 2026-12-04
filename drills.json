@@ -1,0 +1,279 @@
+{
+  "settings": {
+    "getReadySeconds": 5,
+    "switchSeconds": 8,
+    "repSeconds": 4
+  },
+  "drills": [
+    {
+      "id": "speed-toe-taps",
+      "name": "Speed Toe Taps",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 20 },
+      "cues": [
+        "Tap the top of the ball with your toes, one foot only.",
+        "Stay up on the ball of your standing foot.",
+        "Quick, light taps."
+      ],
+      "metric": "touches",
+      "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up between taps", "Change speed on a call"]
+    },
+    {
+      "id": "moving-toe-taps",
+      "name": "Moving Toe Taps",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Toe taps with one foot while the ball rolls slowly sideways.",
+        "Follow it from one side of the mat to the other and back.",
+        "Keep the ball close."
+      ],
+      "metric": "touches",
+      "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up between taps", "Change direction on a call"]
+    },
+    {
+      "id": "sole-roll-switch",
+      "name": "Sole Roll Switch",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Roll the ball side to side under your sole.",
+        "When you hear the call, switch direction straight away.",
+        "Keep your standing knee soft."
+      ],
+      "calls": { "everySeconds": [4, 7], "say": ["Side to side", "Forward and back"] },
+      "metric": "touches",
+      "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up", "Faster calls"]
+    },
+    {
+      "id": "inside-outside-circle",
+      "name": "Inside-Outside Circle",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Touch with the inside, then the outside of the same foot.",
+        "Move the ball around a small circle as you go.",
+        "Small, steady touches."
+      ],
+      "metric": "touches",
+      "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up", "Change direction on a call"]
+    },
+    {
+      "id": "l-drag",
+      "name": "L-Drag",
+      "level": "challenge",
+      "footMode": "right",
+      "duration": { "reps": 8 },
+      "cues": [
+        "Drag the ball back with your sole.",
+        "Push it across with the inside of the same foot.",
+        "That's one rep. Reset and go again on each count."
+      ],
+      "metric": "clean reps",
+      "progression": ["Slow and controlled", "On the count", "Eyes up", "Faster count"]
+    },
+    {
+      "id": "pull-push",
+      "name": "Pull-Push",
+      "level": "challenge",
+      "footMode": "right",
+      "duration": { "reps": 8 },
+      "cues": [
+        "Roll the ball back with your sole.",
+        "Push it forward with your laces.",
+        "Keep it under control the whole time."
+      ],
+      "metric": "clean reps",
+      "progression": ["Slow and controlled", "On the count", "Eyes up", "Faster count"]
+    },
+    {
+      "id": "v-pull",
+      "name": "V-Pull",
+      "level": "challenge",
+      "footMode": "right",
+      "duration": { "reps": 8 },
+      "cues": [
+        "Pull the ball back at an angle with your sole.",
+        "Push it forward the other way, tracing a V.",
+        "Same foot the whole set."
+      ],
+      "metric": "clean reps",
+      "progression": ["Slow and controlled", "On the count", "Eyes up", "Faster count"]
+    },
+    {
+      "id": "one-foot-combo",
+      "name": "One-Foot Combo",
+      "level": "challenge",
+      "footMode": "right",
+      "duration": { "reps": 8 },
+      "cues": [
+        "Pick three moves and link them with one foot.",
+        "The ball never leaves the mat.",
+        "Same three moves every rep."
+      ],
+      "metric": "clean reps",
+      "progression": ["Slow and controlled", "On the count", "Eyes up", "Faster count"]
+    },
+    {
+      "id": "reaction-one-foot",
+      "name": "Reaction One-Foot",
+      "level": "challenge",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Listen for the call and switch moves straight away.",
+        "One foot only.",
+        "Stay ready on your toes."
+      ],
+      "calls": { "everySeconds": [2, 4], "say": ["Toe taps", "Sole roll", "Inside, outside", "Pull back", "Stop"] },
+      "metric": "touches",
+      "progression": ["Slow calls", "Medium calls", "Eyes up", "Fast calls"]
+    },
+    {
+      "id": "speed-alternating-taps",
+      "name": "Speed Alternating Taps",
+      "level": "core",
+      "footMode": "alternating",
+      "duration": { "seconds": 20 },
+      "cues": [
+        "Alternate toe taps: left, right, left, right.",
+        "Quick and light.",
+        "Stay balanced over the ball."
+      ],
+      "metric": "touches",
+      "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up between taps", "Change speed on a call"]
+    },
+    {
+      "id": "moving-alternating-taps",
+      "name": "Moving Alternating Taps",
+      "level": "core",
+      "footMode": "alternating",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Alternate toe taps while the ball rolls slowly around the mat.",
+        "Follow the ball, don't chase it.",
+        "Keep it close."
+      ],
+      "metric": "touches",
+      "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up", "Change direction on a call"]
+    },
+    {
+      "id": "inside-inside",
+      "name": "Inside-Inside Quick",
+      "level": "core",
+      "footMode": "alternating",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Pass the ball between the insides of both feet.",
+        "Keep it in a tight space.",
+        "Soft, quick touches."
+      ],
+      "metric": "touches",
+      "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up", "Move sideways on a call"]
+    },
+    {
+      "id": "eyes-up-touches",
+      "name": "Eyes-Up Touches",
+      "level": "core",
+      "footMode": "alternating",
+      "duration": { "seconds": 40 },
+      "cues": [
+        "Quick alternating touches.",
+        "Look up at the screen and say out loud what you see.",
+        "Feel the ball, don't watch it."
+      ],
+      "calls": { "everySeconds": [3, 5], "show": ["3", "7", "5", "9", "2", "red", "blue", "green", "yellow"] },
+      "metric": "touches",
+      "progression": ["Slow touches", "Faster touches", "Faster calls", "Call it before it changes"]
+    },
+    {
+      "id": "pull-back-switch",
+      "name": "Pull-Back Switch",
+      "level": "challenge",
+      "footMode": "alternating",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Pull the ball back with one sole.",
+        "Switch feet and pull back with the other.",
+        "Build up speed as you go."
+      ],
+      "metric": "touches",
+      "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up", "Change speed on a call"]
+    },
+    {
+      "id": "reaction-alternating",
+      "name": "Reaction Switch",
+      "level": "challenge",
+      "footMode": "alternating",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Listen to the call and react straight away.",
+        "Use both feet.",
+        "Stay low and ready."
+      ],
+      "calls": { "everySeconds": [2, 4], "say": ["Left", "Right", "Switch", "Pull back", "Stop"] },
+      "metric": "touches",
+      "progression": ["Slow calls", "Medium calls", "Eyes up", "Fast calls"]
+    },
+    {
+      "id": "figure-eight",
+      "name": "Figure Eight",
+      "level": "core",
+      "footMode": "combined",
+      "duration": { "seconds": 40 },
+      "cues": [
+        "Curl the ball around in a figure eight.",
+        "Inside of one foot, then the inside of the other.",
+        "Close and smooth."
+      ],
+      "metric": "loops",
+      "progression": ["Slow and controlled", "Faster loops", "Eyes up", "Change direction on a call"]
+    },
+    {
+      "id": "kick-over-pull-back",
+      "name": "Kick-Over and Pull-Back",
+      "level": "challenge",
+      "footMode": "combined",
+      "duration": { "reps": 8 },
+      "cues": [
+        "Knock the ball across with the inside of one foot.",
+        "Pull it back with the sole of the same foot.",
+        "Next rep, use the other foot."
+      ],
+      "metric": "clean reps",
+      "progression": ["Slow and controlled", "On the count", "Eyes up", "Faster count"]
+    },
+    {
+      "id": "l-drag-pull-push",
+      "name": "L-Drag into Pull-Push",
+      "level": "challenge",
+      "footMode": "combined",
+      "duration": { "reps": 8 },
+      "cues": [
+        "L-drag with one foot.",
+        "Then pull-push with the other foot.",
+        "Make the link smooth."
+      ],
+      "metric": "clean reps",
+      "progression": ["Slow and controlled", "On the count", "Eyes up", "Faster count"]
+    },
+    {
+      "id": "three-move-chain",
+      "name": "Three-Move Chain",
+      "level": "challenge",
+      "footMode": "combined",
+      "duration": { "reps": 8 },
+      "cues": [
+        "Link three moves across both feet.",
+        "The ball stays on the mat.",
+        "Then do them in reverse order."
+      ],
+      "metric": "clean reps",
+      "progression": ["Slow and controlled", "On the count", "Eyes up", "Faster count"]
+    }
+  ]
+}

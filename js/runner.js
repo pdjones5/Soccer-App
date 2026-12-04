@@ -1,0 +1,216 @@
+/*
+  Runs one drill, step by step:
+
+    One-foot drill:   get ready → right foot set → switch feet → left foot set → done
+    Both-feet drill:  get ready → set → done
+
+  Timed sets count down. Rep sets count reps out loud at a steady pace
+  (settings.repSeconds per rep). Drills with "calls" get random voice calls
+  (or on-screen words, for "show") during the set.
+
+  Time is measured with the clock, so it stays right even if the screen
+  updates late. This file doesn't draw anything: js/main.js does that.
+*/
+
+const SIDE_NAMES = { right: 'Right foot', left: 'Left foot', both: 'Both feet' };
+
+function buildSteps(drill, settings) {
+  const first = drill.footMode === 'left' ? 'left' : 'right';
+  const sides = isOneFoot(drill) ? [first, first === 'right' ? 'left' : 'right'] : ['both'];
+  const steps = [{ kind: 'ready', side: sides[0], ms: settings.getReadySeconds * 1000 }];
+  sides.forEach((side, i) => {
+    if (i > 0) steps.push({ kind: 'switch', side, ms: settings.switchSeconds * 1000 });
+    if (drill.duration.reps) {
+      const repMs = settings.repSeconds * 1000;
+      steps.push({ kind: 'work', side, reps: drill.duration.reps, repMs, ms: drill.duration.reps * repMs });
+    } else {
+      steps.push({ kind: 'work', side, ms: drill.duration.seconds * 1000 });
+    }
+  });
+  return steps;
+}
+
+function randomBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+class DrillRunner {
+  /*
+    drill, settings: from drills.json
+    onChange(): called whenever the screen should update
+    onFinish(): called once, when the last set ends
+  */
+  constructor(drill, settings, onChange, onFinish) {
+    this.drill = drill;
+    this.steps = buildSteps(drill, settings);
+    this.onChange = onChange;
+    this.onFinish = onFinish;
+    this.stepIndex = 0;
+    this.stepElapsed = 0;     // ms into the current step
+    this.activeMs = 0;        // total ms the drill has been running (not paused)
+    this.paused = true;
+    this.resumeCountdown = 0; // ms of "get ready" after a pause
+    this.finished = false;
+    this.nextCallAt = null;   // ms into the set when the next call happens
+    this.call = null;         // the call being shown/said right now
+    this.timer = null;
+  }
+
+  step() { return this.steps[this.stepIndex]; }
+
+  /* ----- Controls ----- */
+
+  start() {
+    this.paused = false;
+    this.enterStep();
+    this.startClock();
+  }
+
+  pause() {
+    if (this.finished || this.paused) return;
+    this.paused = true;
+    stopSpeaking();
+    this.onChange();
+  }
+
+  resume() {
+    if (this.finished) return;
+    this.paused = false;
+    this.lastTick = Date.now();
+    // After a pause in a set, give 3 seconds to get set again.
+    if (this.step().kind === 'work') {
+      this.resumeCountdown = 3000;
+      say('Ready.');
+    }
+    if (!this.timer) this.startClock();
+    this.onChange();
+  }
+
+  stop() {
+    clearInterval(this.timer);
+    this.timer = null;
+    stopSpeaking();
+  }
+
+  /* ----- Saving and restoring (so an iPadOS restart doesn't lose his place) ----- */
+
+  snapshot() {
+    return { drillId: this.drill.id, stepIndex: this.stepIndex, stepElapsed: this.stepElapsed, activeMs: this.activeMs };
+  }
+
+  restore(saved) {
+    this.stepIndex = Math.min(saved.stepIndex, this.steps.length - 1);
+    this.stepElapsed = saved.stepElapsed;
+    this.activeMs = saved.activeMs;
+    this.paused = true;
+    this.startClock();
+  }
+
+  /* ----- The clock ----- */
+
+  startClock() {
+    clearInterval(this.timer);
+    this.lastTick = Date.now();
+    this.timer = setInterval(() => this.tick(), 100);
+  }
+
+  tick() {
+    const now = Date.now();
+    const dt = now - this.lastTick;
+    this.lastTick = now;
+    if (this.paused || this.finished) return;
+
+    if (this.resumeCountdown > 0) {
+      this.resumeCountdown -= dt;
+      if (this.resumeCountdown <= 0) {
+        this.resumeCountdown = 0;
+        playWhistle().catch(() => {});
+      }
+      this.onChange();
+      return;
+    }
+
+    const step = this.step();
+    const before = this.stepElapsed;
+    this.stepElapsed += dt;
+    this.activeMs += dt;
+    if (step.kind === 'work') this.workCues(step, before, this.stepElapsed);
+    if (this.stepElapsed >= step.ms) this.nextStep();
+    this.onChange();
+  }
+
+  enterStep() {
+    const step = this.step();
+    this.stepElapsed = 0;
+    this.call = null;
+    this.nextCallAt = null;
+    if (step.kind === 'ready') say(SIDE_NAMES[step.side] + '. Get ready.');
+    if (step.kind === 'switch') say('Switch feet. ' + SIDE_NAMES[step.side] + ' next.');
+    if (step.kind === 'work') playWhistle().catch(() => {});
+  }
+
+  nextStep() {
+    if (this.stepIndex >= this.steps.length - 1) {
+      this.finished = true;
+      this.stop();
+      playWhistle().catch(() => {});
+      setTimeout(() => say('Done.'), 900);
+      this.onFinish();
+      return;
+    }
+    this.stepIndex += 1;
+    this.enterStep();
+  }
+
+  // Cues during a set: "ten seconds left", rep counts, and random calls.
+  workCues(step, before, after) {
+    if (step.reps) {
+      const repsDone = Math.floor(after / step.repMs);
+      if (repsDone > Math.floor(before / step.repMs) && repsDone >= 1 && repsDone <= step.reps) {
+        say(String(repsDone));
+      }
+    } else if (step.ms >= 25000 && before < step.ms - 10000 && after >= step.ms - 10000) {
+      say('Ten seconds left.');
+      return;
+    }
+
+    const calls = this.drill.calls;
+    if (!calls) return;
+    const [min, max] = calls.everySeconds;
+    if (this.nextCallAt === null) this.nextCallAt = after + randomBetween(min, max) * 1000;
+    if (after >= this.nextCallAt && step.ms - after > 2000) {
+      const list = calls.say || calls.show;
+      const options = list.filter((c) => c !== this.call);   // never the same call twice in a row
+      this.call = options[Math.floor(Math.random() * options.length)] || list[0];
+      if (calls.say) say(this.call);
+      this.nextCallAt = after + randomBetween(min, max) * 1000;
+    }
+  }
+
+  /* ----- What the screen should show ----- */
+
+  view() {
+    const step = this.step();
+    const remainingMs = Math.max(0, step.ms - this.stepElapsed);
+    return {
+      kind: step.kind,
+      side: step.side,
+      sideName: SIDE_NAMES[step.side],
+      remainingMs,
+      rep: step.reps ? Math.min(step.reps, Math.floor(this.stepElapsed / step.repMs) + 1) : null,
+      reps: step.reps || null,
+      call: this.call,
+      callIsShown: !!(this.drill.calls && this.drill.calls.show),
+      paused: this.paused,
+      resumeCountdown: this.resumeCountdown,
+      finished: this.finished
+    };
+  }
+
+  // Total reps done, for the event log (rep drills only).
+  totalReps() {
+    return this.steps
+      .filter((s, i) => s.kind === 'work' && s.reps && (i < this.stepIndex || this.finished))
+      .reduce((sum, s) => sum + s.reps, 0);
+  }
+}

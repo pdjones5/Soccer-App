@@ -5,11 +5,16 @@
   After that, every request is answered from the cache first, and only goes
   to the network if the file isn't cached.
 
-  IMPORTANT: when you change any file and deploy, bump VERSION below.
+  IMPORTANT: when you change any code file and deploy, bump VERSION below.
   The browser only notices an update when this file's bytes change.
   The new version is picked up the next time the app is opened.
+
+  Exception: drills.json. It's served from the saved copy (so the app opens
+  fast and works offline), and a fresh copy is fetched in the background
+  whenever there's internet. So after you edit drills.json and push, the
+  change shows up the next time the app is opened. No version bump needed.
 */
-const VERSION = 'stage0-5';
+const VERSION = 'stage1-1';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [
@@ -20,6 +25,12 @@ const ASSETS = [
   'css/app.css',
   'js/app.js',
   'js/checks.js',
+  'js/sound.js',
+  'js/events.js',
+  'js/drills.js',
+  'js/runner.js',
+  'js/main.js',
+  'drills.json',
   'audio/whistle.wav',
   'icons/icon-180.png',
   'icons/icon-192.png',
@@ -52,6 +63,22 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   // "Is there internet?" checks must really go to the network, never the cache.
   if (url.searchParams.has('ping')) return;
+
+  // drills.json: answer from the saved copy now, refresh it in the background.
+  if (url.pathname.endsWith('/drills.json')) {
+    event.respondWith(caches.open(CACHE).then(async (cache) => {
+      const saved = await cache.match('drills.json');
+      const fresh = fetch(req, { cache: 'no-store' })
+        .then((res) => { if (res.ok) cache.put('drills.json', res.clone()); return res; })
+        .catch(() => null);
+      if (saved) {
+        event.waitUntil(fresh);
+        return saved;
+      }
+      return (await fresh) || Response.error();
+    }));
+    return;
+  }
 
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {

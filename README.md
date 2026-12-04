@@ -1,8 +1,8 @@
 # Soccer-App (Footwork Mat companion)
 
 An installable web app (PWA) for a soccer footwork training mat. It runs on an
-iPad in landscape. **Current stage: 0.** This is a bare shell plus an iPad
-checklist page that tests what the iPad can do. There are no real features yet.
+iPad in landscape. **Current stage: 1 (core loop).** He picks a drill and plays
+it hands-free with a timer and spoken cues, and the session ends cleanly.
 
 Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
 
@@ -10,13 +10,54 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
 
 | File | What it does |
 | --- | --- |
-| `index.html` | Home shell (links to the checklist) |
-| `checks.html`, `js/checks.js` | The iPad checklist: 10 tests with a pass/fail readout |
-| `js/app.js` | Shared code: turns on offline support, detects Home Screen mode |
+| `drills.json` | **All the drills.** Edit this to add or change drills (see below) |
+| `index.html`, `js/main.js` | The app: drill list → intro → drill → wrap-up → session done |
+| `js/runner.js` | Runs one drill: get ready, sets, switch feet, rep counts, calls |
+| `js/drills.js` | Loads `drills.json` and checks each drill for mistakes |
+| `js/events.js` | Event log, saved on the iPad only |
+| `js/sound.js` | Spoken cues and the whistle |
+| `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log) |
+| `js/app.js` | Shared: offline support, sound on silent, Home Screen detection |
 | `sw.js` | Service worker: keeps every file on the iPad so the app works offline |
 | `manifest.webmanifest`, `icons/` | Makes it installable (name, icon, landscape) |
-| `audio/whistle.wav` | Short sound clip for the audio test |
+| `audio/whistle.wav` | Whistle for "go" and "done" |
 | `css/app.css` | Styles |
+
+## Editing drills
+
+Drills live in `drills.json`, not in code. Each drill looks like this:
+
+```json
+{
+  "id": "speed-toe-taps",              // unique, no spaces
+  "name": "Speed Toe Taps",            // shown on screen
+  "level": "core",                     // "core" or "challenge"
+  "footMode": "right",                 // see below
+  "duration": { "seconds": 20 },       // or { "reps": 8 }
+  "cues": ["First tip", "Second tip"], // shown before the drill starts
+  "metric": "touches",                 // what a personal best would measure (Stage 2)
+  "progression": ["Slow", "Faster"],   // harder versions (Stage 2)
+  "calls": { "everySeconds": [2, 4], "say": ["Left", "Right"] }   // optional
+}
+```
+
+(JSON doesn't allow comments: they're only here to explain.)
+
+- **footMode**: `"right"` or `"left"` = a one-foot drill. It runs a set with
+  that foot, then "switch feet", then a set with the other foot. Times and reps
+  are per foot. `"alternating"` and `"combined"` = one set using both feet.
+- **duration**: `seconds` counts down. `reps` are counted out loud, one every
+  `repSeconds` (set at the top of the file).
+- **calls** (optional): random calls during the set, every 2–4 seconds here.
+  Use `"say"` for spoken calls, or `"show"` for big words on screen (eyes-up
+  drills). The colours red, blue, green and yellow are shown in that colour.
+- **settings** at the top: `getReadySeconds`, `switchSeconds` (the break when
+  switching feet), `repSeconds` (pace of rep counting).
+
+After you push a change to `drills.json`, it shows up the second time the app
+is opened (the first opening downloads it in the background). No version bump
+needed. A drill with a mistake is skipped, and the iPad checklist page says
+what's wrong.
 
 ## Deploying (GitHub Pages, free)
 
@@ -25,7 +66,7 @@ a branch → Branch: `main`, folder `/ (root)` → Save.**
 The site appears at `https://pdjones5.github.io/Soccer-App/` a minute or two
 after each push.
 
-**Every time you change a file:** bump `VERSION` in `sw.js`, for example
+**Every time you change a code file:** bump `VERSION` in `sw.js`, for example
 `stage0-1` → `stage0-2`. Otherwise installed iPads keep the old cached copy.
 The new version loads the next time the app is opened.
 
@@ -38,4 +79,6 @@ app keep separate data and behave slightly differently.
 ## Privacy
 
 Everything stays on the iPad. The camera test shows a live preview only.
-Nothing is recorded, saved or sent.
+Nothing is recorded, saved or sent. The event log holds only drill ids, times
+and counts, with no name or personal details. Syncing to a parent-only account
+is planned for Stage 3.

@@ -204,3 +204,106 @@ button.small { min-height: 40px; padding: 6px 14px; background: var(--line); col
   border-radius: 8px;
   font-size: 15px;
 }
+
+/* ================================================================
+   Stage 1: drill app
+   ================================================================ */
+
+:root {
+  --right: #5aa9e6;    /* right foot = blue  */
+  --left: #f29b4b;     /* left foot  = orange */
+  --both: #7ee0a1;     /* both feet  = green */
+}
+
+.view { min-height: 100vh; padding: 16px 24px 24px; }
+.view[hidden] { display: none; }
+.view.centered {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 18px;
+}
+
+/* ---------- 1. Drill list ---------- */
+
+.list-head h1 { margin: 4px 0 8px; font-size: 34px; }
+.drill-group h2 { font-size: 18px; color: var(--muted); margin: 14px 0 8px; font-weight: 600; }
+.drill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.drill-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  min-height: 92px; padding: 14px 16px; text-align: left;
+  background: var(--panel); color: var(--text);
+  border: 2px solid var(--line); border-radius: 14px; font-weight: 400;
+}
+.drill-card:active { border-color: var(--accent); }
+.drill-card.is-challenge { border-style: dashed; }
+.drill-name { font-size: 20px; font-weight: 700; }
+.drill-meta { font-size: 15px; color: var(--muted); }
+.parent-link { margin-top: 28px; text-align: right; font-size: 14px; }
+.parent-link a { color: var(--muted); }
+.load-error { color: var(--fail); font-weight: 700; }
+
+/* ---------- 2. Intro ---------- */
+
+.back-button { background: none; color: var(--accent); padding: 8px 0; font-size: 20px; }
+.intro { display: flex; align-items: center; gap: 40px; min-height: calc(100vh - 120px); }
+.intro-text { flex: 1; }
+.intro h1 { font-size: 48px; margin: 4px 0 16px; }
+.tags { color: var(--muted); margin: 0; font-size: 18px; }
+.cues { font-size: 24px; line-height: 1.5; padding-left: 28px; margin: 0 0 18px; }
+.safety { color: var(--muted); font-size: 16px; margin: 0; }
+.start-button { font-size: 32px; padding: 26px 56px; border-radius: 20px; min-width: 240px; }
+.quiet-button { background: var(--line); color: var(--text); font-size: 20px; padding: 14px 28px; }
+
+/* ---------- 3. Running a drill ---------- */
+
+.run { position: relative; display: flex; flex-direction: column; padding-bottom: 110px; }
+.run-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.run-drill { font-size: 22px; color: var(--muted); font-weight: 600; }
+.side-label { font-size: 34px; font-weight: 800; padding: 6px 22px; border-radius: 14px; color: #08140d; }
+.side-right { background: var(--right); }
+.side-left { background: var(--left); }
+.side-both { background: var(--both); }
+.run-middle { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.run-phase { font-size: 36px; font-weight: 700; color: var(--muted); min-height: 44px; }
+.run-big {
+  font-size: min(46vh, 30vw); font-weight: 800; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+}
+.run-big.is-reps { font-size: min(30vh, 16vw); }
+.run-call {
+  margin-top: 8px; font-size: 48px; font-weight: 800; padding: 6px 26px;
+  border-radius: 16px; background: var(--panel);
+}
+.run-call[hidden] { display: none; }
+.run-call.is-shown { font-size: min(22vh, 12vw); padding: 8px 48px; text-transform: uppercase; }
+.call-red { background: #e5484d; }
+.call-blue { background: #2f7de1; }
+.call-green { background: #2fbf6b; }
+.call-yellow { background: #f5d33d; color: #1d1500; }
+.pause-button {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  font-size: 26px; padding: 18px 64px; background: var(--line); color: var(--text);
+}
+.pause-button[hidden] { display: none; }
+.paused {
+  position: absolute; inset: 0; background: rgba(15, 31, 23, 0.96);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+}
+.paused[hidden] { display: none; }
+.paused-title { font-size: 56px; font-weight: 800; margin: 0; }
+.paused-where { font-size: 22px; color: var(--muted); margin: 0 0 12px; }
+.paused-buttons { display: flex; gap: 20px; align-items: center; }
+
+/* ---------- 4 & 5. Wrap-up and session end ---------- */
+
+.view.centered h1 { font-size: 44px; margin: 0; }
+.wrap-detail { font-size: 22px; color: var(--muted); margin: 0; }
+.wrap-buttons { display: flex; gap: 20px; align-items: center; margin-top: 12px; }
+.nudge { font-size: 24px; margin: 8px 0 0; }
+.small-home { margin-top: 40px; font-size: 16px; padding: 10px 20px; }
+
+/* Checklist: parent-only Stage 1 info */
+.parent-info { padding: 0 20px 12px; color: var(--muted); font-size: 14px; }
+.parent-info p { margin: 0 0 6px; }
+.parent-info .has-problem { color: var(--fail); font-weight: 700; }
+.parent-info pre { white-space: pre-wrap; font-size: 12px; background: var(--panel); padding: 10px; border-radius: 8px; }

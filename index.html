@@ -15,14 +15,78 @@
   <title>Footwork Mat</title>
 </head>
 <body>
-  <main class="shell">
-    <h1>Footwork Mat</h1>
-    <p class="lede">Stage 0 shell. Nothing to play yet.</p>
 
-    <a class="big-button" href="checks.html">iPad checklist</a>
+  <!-- 1. Drill list -->
+  <section class="view" id="view-list">
+    <header class="list-head">
+      <h1>Pick a drill</h1>
+    </header>
+    <div id="drill-groups"></div>
+    <p class="load-error" id="load-error" hidden></p>
+    <footer class="parent-link"><a href="checks.html">Parent: iPad checklist</a></footer>
+  </section>
 
-    <p class="status-line" id="app-status">Checking app status…</p>
-  </main>
+  <!-- 2. Drill intro: what to do, then Start -->
+  <section class="view" id="view-intro" hidden>
+    <button class="back-button" id="intro-back">‹ Drills</button>
+    <div class="intro">
+      <div class="intro-text">
+        <p class="tags" id="intro-tags"></p>
+        <h1 id="intro-name"></h1>
+        <ul class="cues" id="intro-cues"></ul>
+        <p class="safety">Clear the space around the mat. Stop if anything hurts.</p>
+      </div>
+      <button class="start-button" id="intro-start">Start</button>
+    </div>
+  </section>
+
+  <!-- 3. Running a drill -->
+  <section class="view run" id="view-run" hidden>
+    <div class="run-top">
+      <span class="run-drill" id="run-drill"></span>
+      <span class="side-label" id="run-side"></span>
+    </div>
+    <div class="run-middle">
+      <div class="run-phase" id="run-phase"></div>
+      <div class="run-big" id="run-big"></div>
+      <div class="run-call" id="run-call" hidden></div>
+    </div>
+    <button class="pause-button" id="run-pause">Pause</button>
+
+    <!-- Shown when paused -->
+    <div class="paused" id="run-paused" hidden>
+      <p class="paused-title">Paused</p>
+      <p class="paused-where" id="paused-where"></p>
+      <div class="paused-buttons">
+        <button class="start-button" id="run-resume">Resume</button>
+        <button class="quiet-button" id="run-end">End drill</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. After a drill -->
+  <section class="view centered" id="view-wrap" hidden>
+    <h1 id="wrap-title"></h1>
+    <p class="wrap-detail" id="wrap-detail"></p>
+    <div class="wrap-buttons">
+      <button class="start-button" id="wrap-done">Done for today</button>
+      <button class="quiet-button" id="wrap-another">Another drill</button>
+    </div>
+  </section>
+
+  <!-- 5. Session over. The app stops here. -->
+  <section class="view centered" id="view-end" hidden>
+    <h1>Session done.</h1>
+    <p class="wrap-detail" id="end-drills"></p>
+    <p class="nudge" id="end-nudge"></p>
+    <button class="quiet-button small-home" id="end-home">Back to drills</button>
+  </section>
+
   <script src="js/app.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/drills.js"></script>
+  <script src="js/runner.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>

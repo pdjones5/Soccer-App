@@ -16,7 +16,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="back" href="index.html">‹ Home</a>
+    <a class="back" href="index.html">‹ Drills</a>
     <h1>iPad checklist</h1>
     <span class="status-line" id="app-status"></span>
   </header>
@@ -26,6 +26,15 @@
 
   <!-- One card per test. Filled in by js/checks.js -->
   <section class="cards" id="cards"></section>
+
+  <!-- Parent-only info for testing Stage 1 -->
+  <section class="parent-info">
+    <p id="drill-file">Drill file: checking…</p>
+    <details>
+      <summary id="event-count">Event log: checking…</summary>
+      <pre id="event-list"></pre>
+    </details>
+  </section>
 
   <footer class="footer">
     <span id="sw-version">Offline files: checking…</span>
@@ -46,6 +55,9 @@
   </div>
 
   <script src="js/app.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/drills.js"></script>
   <script src="js/checks.js"></script>
 </body>
 </html>
