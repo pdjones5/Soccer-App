@@ -14,7 +14,7 @@
   whenever there's internet. So after you edit drills.json and push, the
   change shows up the next time the app is opened. No version bump needed.
 */
-const VERSION = 'stage1-1';
+const VERSION = 'stage1-2';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [
@@ -38,10 +38,17 @@ const ASSETS = [
   'icons/icon-maskable-512.png'
 ];
 
+// Always download fresh copies when saving a new version. Without this, the
+// browser can hand back old copies it kept for a few minutes, and the new
+// version would be saved with old files.
+function freshRequests(urls) {
+  return urls.map((url) => new Request(url, { cache: 'reload' }));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => cache.addAll(freshRequests(ASSETS)))
       .then(() => self.skipWaiting())
   );
 });
@@ -118,7 +125,7 @@ self.addEventListener('message', (event) => {
     let repaired = 0;
     if (missing.length) {
       try {
-        await cache.addAll(missing);
+        await cache.addAll(freshRequests(missing));
         const stillMissing = await findMissing(cache);
         repaired = missing.length - stillMissing.length;
         missing = stillMissing;
