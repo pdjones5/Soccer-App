@@ -276,11 +276,15 @@ function endDrillEarly() {
    ================================================================ */
 
 function finishSession() {
-  const session = endSession();
-  const names = session ? session.drills : [];
-  $('end-drills').textContent = names.length ? 'You did: ' + names.join(', ') + '.' : '';
-  $('end-nudge').textContent = NUDGES[Math.floor(Math.random() * NUDGES.length)];
-  show('view-end');
+  try {
+    const session = endSession();
+    const names = session && session.drills ? session.drills : [];
+    $('end-drills').textContent = names.length ? 'You did: ' + names.join(', ') + '.' : '';
+    $('end-nudge').textContent = NUDGES[Math.floor(Math.random() * NUDGES.length)];
+  } catch (e) {
+    rememberError('Done for today: ' + e.message);
+  }
+  show('view-end');   // always reach the end screen, even if something above failed
 }
 
 /* ================================================================

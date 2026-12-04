@@ -242,24 +242,27 @@ const TESTS = [
   /* 3 ---------------------------------------------------------- */
   {
     id: 'audio',
-    title: 'Sound clip, hands-free',
-    how: 'Tap Run. A whistle plays now. 8 seconds later another whistle plays, ' +
-         'then "Ten seconds left", with no tap. Try once with the iPad on silent too.',
+    title: 'Voice and whistle together',
+    how: 'Put the iPad on silent and tap Run, then don\'t touch it. Like a real drill you\'ll hear: ' +
+         '"Get ready", 3-2-1, whistle, then "Switch feet", whistle, "Done". About 15 seconds.',
     async run() {
+      unlockSound();
       setResult('audio', 'running', 'Playing…');
-      try {
-        await playWhistle();
-        await countdownLive('audio', 8, 'Next sound in');
-        await playWhistle();
-        // A speech problem is reported by test 2; here we only note it.
-        const voiceNote = await speak('Ten seconds left.').then(() => 'the voice cue', (e) => 'NOT the voice cue (' + e.message + ')');
-        setLive('audio', '');
-        setResult('audio', 'check', 'Both whistles played, and ' + voiceNote + '. ' + audioSessionNote(),
-          'Did you hear both whistles, and the voice straight after the second one?');
-      } catch (e) {
-        setLive('audio', '');
-        setResult('audio', 'fail', 'Could not play: ' + (e.name || '') + ' ' + (e.message || e));
-      }
+      const heard = [];
+      const step = async (label, fn) => {
+        setLive('audio', 'Now: ' + label);
+        try { await fn(); heard.push(label + ' ✓'); } catch (e) { heard.push(label + ' ✗ (' + e.message + ')'); }
+      };
+      await step('"Get ready"', () => speak('Get ready.'));
+      for (const n of ['3', '2', '1']) { await step(n, () => speak(n)); await wait(400); }
+      await step('whistle', () => playWhistle());
+      await countdownLive('audio', 4, 'Next cue in');
+      await step('"Switch feet"', () => speak('Switch feet.'));
+      await step('whistle', () => playWhistle());
+      await step('"Done"', () => speak('Done.'));
+      setLive('audio', '');
+      setResult('audio', 'check', 'Sent: ' + heard.join(', ') + '. ' + audioSessionNote(),
+        'Did you hear ALL of it: every spoken word AND both whistles?');
     }
   },
 
@@ -764,11 +767,38 @@ async function showDrillFileStatus() {
   }
 }
 
-function showEventLog() {
+const EVENT_WORDS = {
+  session_start: 'Session started',
+  drill_start: 'Started',
+  drill_complete: 'Finished',
+  drill_abandon: 'Stopped early',
+  session_end: 'Session ended',
+  personal_best: 'Personal best'
+};
+
+// Plain-English event log, newest first.
+async function showEventLog() {
   const events = getEvents();
-  $('event-count').textContent = 'Event log: ' + events.length + ' events saved on this device.';
-  $('event-list').textContent = events.slice(-15).reverse()
-    .map((e) => new Date(e.ts).toLocaleString() + '  ' + JSON.stringify(e)).join('\n') || '(none yet)';
+  let names = {};
+  try { (await loadDrills()).drills.forEach((d) => { names[d.id] = d.name; }); } catch (e) { names = {}; }
+  $('event-count').textContent = 'Event log: ' + events.length + ' events saved on this device (tap to show the last 30).';
+  const lines = events.slice(-30).reverse().map((e) => {
+    const when = new Date(e.ts).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    let text = EVENT_WORDS[e.type] || e.type;
+    if (e.drillId) text += ': ' + (names[e.drillId] || e.drillId);
+    const extra = [];
+    if (e.durationMs) extra.push(formatClock(e.durationMs) + (e.type === 'session_end' ? ' total' : ' active'));
+    if (e.reps) extra.push(e.reps + ' reps');
+    if (extra.length) text += ' (' + extra.join(', ') + ')';
+    return when + '  ·  ' + text + (e.type === 'session_start' ? '\n' : '');
+  });
+  $('event-list').textContent = lines.join('\n') || '(none yet)';
+
+  const err = (() => { try { return JSON.parse(localStorage.getItem(LAST_ERROR_KEY)); } catch (e) { return null; } })();
+  $('last-error').textContent = err
+    ? 'Last app error: ' + err.message + ' (' + err.page + ', ' + new Date(err.ts).toLocaleString() + ')'
+    : 'No app errors recorded.';
+  $('last-error').classList.toggle('has-problem', !!err);
 }
 
 $('timer-stop').addEventListener('click', closeTimer);
@@ -780,6 +810,7 @@ $('reset-all').addEventListener('click', async () => {
   localStorage.removeItem(SAVE_TEST_KEY);
   localStorage.removeItem(INTERRUPT_KEY);
   localStorage.removeItem(CAM_TEST_KEY);
+  localStorage.removeItem(LAST_ERROR_KEY);
   try { await idbPut('savetest', null); } catch (e) { /* ignore */ }
   TESTS.forEach((t) => { setLive(t.id, ''); renderTest(t.id); });
 });

@@ -45,6 +45,26 @@ function audioSessionNote() {
   return 'Silent-mode override: ' + (navigator.audioSession.type === 'playback' ? 'on.' : 'off (' + navigator.audioSession.type + ').');
 }
 
+/*
+  If something goes wrong in the app, remember the error on this device so the
+  parent checklist page can show it. (Nothing is sent anywhere.)
+*/
+const LAST_ERROR_KEY = 'footwork.lastError';
+
+function rememberError(message) {
+  try {
+    const page = location.pathname.split('/').pop() || 'index.html';
+    localStorage.setItem(LAST_ERROR_KEY, JSON.stringify({ message: String(message), page, ts: Date.now() }));
+  } catch (e) { /* storage blocked */ }
+}
+
+window.addEventListener('error', (e) => {
+  rememberError(e.message + ' (' + String(e.filename || '').split('/').pop() + ' line ' + e.lineno + ')');
+});
+window.addEventListener('unhandledrejection', (e) => {
+  rememberError('Promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason));
+});
+
 usePlaybackAudio();
 registerServiceWorker();
 

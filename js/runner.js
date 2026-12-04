@@ -42,6 +42,7 @@ class DrillRunner {
   */
   constructor(drill, settings, onChange, onFinish) {
     this.drill = drill;
+    this.settings = settings;
     this.steps = buildSteps(drill, settings);
     this.onChange = onChange;
     this.onFinish = onFinish;
@@ -124,7 +125,7 @@ class DrillRunner {
       this.resumeCountdown -= dt;
       if (this.resumeCountdown <= 0) {
         this.resumeCountdown = 0;
-        playWhistle().catch(() => {});
+        this.goSound();
       }
       this.onChange();
       return;
@@ -135,6 +136,7 @@ class DrillRunner {
     this.stepElapsed += dt;
     this.activeMs += dt;
     if (step.kind === 'work') this.workCues(step, before, this.stepElapsed);
+    else this.countdownCues(step, before, this.stepElapsed);
     if (this.stepElapsed >= step.ms) this.nextStep();
     this.onChange();
   }
@@ -146,14 +148,34 @@ class DrillRunner {
     this.nextCallAt = null;
     if (step.kind === 'ready') say(SIDE_NAMES[step.side] + '. Get ready.');
     if (step.kind === 'switch') say('Switch feet. ' + SIDE_NAMES[step.side] + ' next.');
-    if (step.kind === 'work') playWhistle().catch(() => {});
+    if (step.kind === 'work') this.goSound();
+  }
+
+  // "Go" and "time's up" sounds: the whistle, or spoken words if the
+  // whistle is turned off in drills.json ("whistle": false).
+  goSound() {
+    if (this.settings.whistle === false) say('Go.');
+    else playWhistle().catch(() => say('Go.'));
+  }
+
+  endSound() {
+    if (this.settings.whistle === false) say('Time.');
+    else playWhistle().catch(() => {});
+  }
+
+  // He can't see the screen from the mat, so count the last 3 seconds out loud.
+  countdownCues(step, before, after) {
+    [3, 2, 1].forEach((n) => {
+      const at = step.ms - n * 1000;
+      if (at > 0 && before < at && after >= at) say(String(n));
+    });
   }
 
   nextStep() {
     if (this.stepIndex >= this.steps.length - 1) {
       this.finished = true;
       this.stop();
-      playWhistle().catch(() => {});
+      this.endSound();
       setTimeout(() => say('Done.'), 900);
       this.onFinish();
       return;

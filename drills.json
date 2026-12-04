@@ -2,7 +2,8 @@
   "settings": {
     "getReadySeconds": 5,
     "switchSeconds": 8,
-    "repSeconds": 4
+    "repSeconds": 4,
+    "whistle": true
   },
   "drills": [
     {
