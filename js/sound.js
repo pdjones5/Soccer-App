@@ -4,12 +4,49 @@
   (Sound plays on silent because js/app.js asks iOS for a "playback" audio session.)
 */
 
-function pickVoice() {
-  if (!('speechSynthesis' in window)) return null;
-  const voices = speechSynthesis.getVoices();
-  return voices.find((v) => v.lang === 'en-US' && v.localService) ||
-         voices.find((v) => v.lang && v.lang.startsWith('en')) || null;
+/* ---------- Choosing the coach's voice ---------- */
+
+// The voice a parent picked on the checklist page (saved on this device).
+const VOICE_KEY = 'footwork.voiceName';
+
+// Apple's joke and novelty voices. Never use these for the coach.
+const NOVELTY_VOICES = ['Albert', 'Bad News', 'Bahh', 'Bells', 'Boing', 'Bubbles', 'Cellos',
+  'Good News', 'Jester', 'Organ', 'Superstar', 'Trinoids', 'Whisper', 'Wobble', 'Zarvox',
+  'Fred', 'Junior', 'Ralph', 'Kathy', 'Grandma', 'Grandpa', 'Eddy', 'Flo', 'Reed', 'Rocko',
+  'Sandy', 'Shelley', 'Deranged', 'Hysterical', 'Pipe Organ'];
+
+function isNovelty(voice) {
+  const base = voice.name.replace(/\s*\(.*\)\s*$/, '');   // "Eddy (English (UK))" -> "Eddy"
+  return NOVELTY_VOICES.includes(base);
 }
+
+// Higher score = better coach voice. British first, then the most natural-sounding.
+function voiceScore(voice) {
+  let score = 0;
+  if (voice.lang === 'en-GB' || voice.lang === 'en_GB') score += 100;
+  else if (voice.lang && voice.lang.startsWith('en')) score += 10;
+  if (/premium/i.test(voice.name)) score += 30;
+  else if (/enhanced/i.test(voice.name)) score += 20;
+  if (/^(Daniel|Arthur|Serena|Kate|Martha|Oliver|Stephanie|Samantha)\b/.test(voice.name)) score += 5;
+  return score;
+}
+
+// English voices that suit a coach, best first.
+function coachVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  return speechSynthesis.getVoices()
+    .filter((v) => v.lang && v.lang.replace('_', '-').startsWith('en') && !isNovelty(v))
+    .sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name));
+}
+
+function pickVoice() {
+  const voices = coachVoices();
+  const chosen = localStorage.getItem(VOICE_KEY);
+  return voices.find((v) => v.name === chosen) || voices[0] || null;
+}
+
+// iOS sometimes loads its voice list a moment after the page opens.
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
 // Say something. Finishes when the speech ends, or after a time based on
 // its length, because iOS doesn't always report the end.
@@ -18,9 +55,8 @@ function speak(text) {
     if (!('speechSynthesis' in window)) return reject(new Error('Speech is not available on this device.'));
     usePlaybackAudio();
     const say = new SpeechSynthesisUtterance(text);
-    say.lang = 'en-US';
     const voice = pickVoice();
-    if (voice) say.voice = voice;
+    if (voice) { say.voice = voice; say.lang = voice.lang; } else { say.lang = 'en-GB'; }
     // iOS sometimes leaves speech stuck in "paused" after other sound plays.
     if (speechSynthesis.paused) speechSynthesis.resume();
     const fallback = setTimeout(resolve, Math.max(5000, text.length * 90));   // longer text, longer wait

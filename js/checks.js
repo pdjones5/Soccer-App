@@ -801,6 +801,36 @@ async function showEventLog() {
   $('last-error').classList.toggle('has-problem', !!err);
 }
 
+/* ---------- Coach voice picker (saved on this device) ---------- */
+
+function fillVoicePicker() {
+  const select = $('voice-select');
+  const voices = coachVoices();
+  const current = pickVoice();
+  select.innerHTML = '';
+  if (!voices.length) {
+    select.innerHTML = '<option>No English voices found yet</option>';
+    return;
+  }
+  voices.forEach((v) => {
+    const option = document.createElement('option');
+    option.value = v.name;
+    option.textContent = v.name + ' (' + v.lang + ')';
+    if (current && v.name === current.name) option.selected = true;
+    select.appendChild(option);
+  });
+}
+
+$('voice-select').addEventListener('change', () => {
+  localStorage.setItem(VOICE_KEY, $('voice-select').value);
+});
+$('voice-preview').addEventListener('click', () => {
+  stopSpeaking();
+  say('Right foot. Get ready. Three, two, one, go! Ten seconds left. Switch feet.');
+});
+if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', fillVoicePicker);
+fillVoicePicker();
+
 $('timer-stop').addEventListener('click', closeTimer);
 $('camera-stop').addEventListener('click', closeCamera);
 $('reset-all').addEventListener('click', async () => {
