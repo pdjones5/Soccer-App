@@ -9,12 +9,12 @@
   The browser only notices an update when this file's bytes change.
   The new version is picked up the next time the app is opened.
 
-  Exception: drills.json. It's served from the saved copy (so the app opens
+  Exception: drills.json and audio/voice/clips.json. They're served from the saved copy (so the app opens
   fast and works offline), and a fresh copy is fetched in the background
   whenever there's internet. So after you edit drills.json and push, the
   change shows up the next time the app is opened. No version bump needed.
 */
-const VERSION = 'stage1-5';
+const VERSION = 'stage1-6';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [
@@ -31,6 +31,7 @@ const ASSETS = [
   'js/runner.js',
   'js/main.js',
   'drills.json',
+  'audio/voice/clips.json',
   'audio/whistle.wav',
   'icons/icon-180.png',
   'icons/icon-192.png',
@@ -45,10 +46,20 @@ function freshRequests(urls) {
   return urls.map((url) => new Request(url, { cache: 'reload' }));
 }
 
+// The coach's voice clips are listed in audio/voice/clips.json. Save them all.
+async function saveVoiceClips(cache) {
+  const res = await cache.match('audio/voice/clips.json');
+  const list = res ? (await res.json()).clips || {} : {};
+  const files = Object.values(list).map((f) => 'audio/voice/' + f);
+  const missing = [];
+  for (const f of files) if (!(await cache.match(f))) missing.push(f);
+  if (missing.length) await cache.addAll(freshRequests(missing));
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE)
-      .then((cache) => cache.addAll(freshRequests(ASSETS)))
+      .then((cache) => cache.addAll(freshRequests(ASSETS)).then(() => saveVoiceClips(cache)))
       .then(() => self.skipWaiting())
   );
 });
@@ -71,12 +82,14 @@ self.addEventListener('fetch', (event) => {
   // "Is there internet?" checks must really go to the network, never the cache.
   if (url.searchParams.has('ping')) return;
 
-  // drills.json: answer from the saved copy now, refresh it in the background.
-  if (url.pathname.endsWith('/drills.json')) {
+  // drills.json and the voice clip list: answer from the saved copy now,
+  // refresh it in the background.
+  const refreshable = ['drills.json', 'audio/voice/clips.json'].find((f) => url.pathname.endsWith('/' + f));
+  if (refreshable) {
     event.respondWith(caches.open(CACHE).then(async (cache) => {
-      const saved = await cache.match('drills.json');
+      const saved = await cache.match(refreshable);
       const fresh = fetch(req, { cache: 'no-store' })
-        .then((res) => { if (res.ok) cache.put('drills.json', res.clone()); return res; })
+        .then((res) => { if (res.ok) cache.put(refreshable, res.clone()); return res; })
         .catch(() => null);
       if (saved) {
         event.waitUntil(fresh);

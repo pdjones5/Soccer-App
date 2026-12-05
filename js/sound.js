@@ -1,68 +1,124 @@
 /*
-  Sound: the spoken coach cues and the whistle.
+  Sound: the coach's voice and the whistle.
   Used by the drill screen and by the iPad checklist.
-  (Sound plays on silent because js/app.js asks iOS for a "playback" audio session.)
+
+  The coach's voice is recorded clips (a British voice, "Daniel"), listed in
+  audio/voice/clips.json and made by tools/make_voice_clips.py. Clips play
+  even when the iPad is on silent. If a line has no clip, the iPad's built-in
+  voice says it instead (that one needs Silent Mode off).
 */
 
-/* ---------- Choosing the coach's voice ---------- */
+/* ---------- Recorded clips ---------- */
 
-// The voice a parent picked on the checklist page (saved on this device).
-const VOICE_KEY = 'footwork.voiceName';
+const MISSING_CLIPS_KEY = 'footwork.missingClips';
+let clipFiles = {};        // line -> file name, from clips.json
+const clipUrls = {};       // line -> ready-to-play copy in memory
+const clipPlayer = new Audio();
+let clipQueue = [];        // lines waiting to be said, in order
+let clipNow = null;        // the line being said right now
 
-// Apple's joke and novelty voices. Never use these for the coach.
+// Load the clip list and every clip into memory, so cues play instantly
+// (and work offline). Loading as blobs avoids a Safari problem with audio
+// coming from the offline cache.
+async function loadVoiceClips() {
+  try {
+    const res = await fetch('audio/voice/clips.json');
+    if (!res.ok) throw new Error('clips.json ' + res.status);
+    clipFiles = (await res.json()).clips || {};
+  } catch (e) {
+    console.warn('No voice clips:', e);
+    return;
+  }
+  await Promise.all(Object.entries(clipFiles).map(async ([line, file]) => {
+    try {
+      const res = await fetch('audio/voice/' + file);
+      if (res.ok) clipUrls[line] = URL.createObjectURL(await res.blob());
+    } catch (e) { /* offline and not saved yet: falls back to the built-in voice */ }
+  }));
+}
+
+function clipCount() { return Object.keys(clipUrls).length; }
+
+// Play the next waiting clip. Called straight away (not later) when nothing is
+// playing, so a clip started by a tap counts as "started by a tap" on iOS.
+function playNextClip() {
+  if (clipNow || !clipQueue.length) return;
+  const item = clipQueue.shift();
+  clipNow = item;
+  const finish = (error) => {
+    if (item.done) return;
+    item.done = true;
+    clearTimeout(item.timer);
+    if (clipNow === item) clipNow = null;
+    if (error) item.reject(error); else item.resolve();
+    playNextClip();
+  };
+  item.finish = finish;
+  item.timer = setTimeout(() => finish(), 20000);   // safety net
+  clipPlayer.onended = () => finish();
+  clipPlayer.src = item.url;
+  clipPlayer.play().catch((e) => finish(e));
+}
+
+/* ---------- Built-in voice (fallback only) ---------- */
+
+// Apple's joke and novelty voices. Never use these.
 const NOVELTY_VOICES = ['Albert', 'Bad News', 'Bahh', 'Bells', 'Boing', 'Bubbles', 'Cellos',
   'Good News', 'Jester', 'Organ', 'Superstar', 'Trinoids', 'Whisper', 'Wobble', 'Zarvox',
   'Fred', 'Junior', 'Ralph', 'Kathy', 'Grandma', 'Grandpa', 'Eddy', 'Flo', 'Reed', 'Rocko',
   'Sandy', 'Shelley', 'Deranged', 'Hysterical', 'Pipe Organ'];
 
-function isNovelty(voice) {
-  const base = voice.name.replace(/\s*\(.*\)\s*$/, '');   // "Eddy (English (UK))" -> "Eddy"
-  return NOVELTY_VOICES.includes(base);
-}
-
-// Higher score = better coach voice. British first, then the most natural-sounding.
-function voiceScore(voice) {
-  let score = 0;
-  if (voice.lang === 'en-GB' || voice.lang === 'en_GB') score += 100;
-  else if (voice.lang && voice.lang.startsWith('en')) score += 10;
-  if (/premium/i.test(voice.name)) score += 30;
-  else if (/enhanced/i.test(voice.name)) score += 20;
-  if (/^(Daniel|Arthur|Serena|Kate|Martha|Oliver|Stephanie|Samantha)\b/.test(voice.name)) score += 5;
-  return score;
-}
-
-// English voices that suit a coach, best first.
-function coachVoices() {
-  if (!('speechSynthesis' in window)) return [];
-  return speechSynthesis.getVoices()
-    .filter((v) => v.lang && v.lang.replace('_', '-').startsWith('en') && !isNovelty(v))
-    .sort((a, b) => voiceScore(b) - voiceScore(a) || a.name.localeCompare(b.name));
-}
-
+// Best built-in English voice: British first, then the more natural versions.
 function pickVoice() {
-  const voices = coachVoices();
-  const chosen = localStorage.getItem(VOICE_KEY);
-  return voices.find((v) => v.name === chosen) || voices[0] || null;
+  if (!('speechSynthesis' in window)) return null;
+  const score = (v) => (v.lang.replace('_', '-') === 'en-GB' ? 100 : 10) +
+    (/premium/i.test(v.name) ? 30 : /enhanced/i.test(v.name) ? 20 : 0) +
+    (/^Daniel\b/.test(v.name) ? 5 : 0);
+  return speechSynthesis.getVoices()
+    .filter((v) => v.lang && v.lang.replace('_', '-').startsWith('en') &&
+                   !NOVELTY_VOICES.includes(v.name.replace(/\s*\(.*\)\s*$/, '')))
+    .sort((a, b) => score(b) - score(a))[0] || null;
 }
 
-// iOS sometimes loads its voice list a moment after the page opens.
-if ('speechSynthesis' in window) speechSynthesis.getVoices();
-
-// Say something. Finishes when the speech ends, or after a time based on
-// its length, because iOS doesn't always report the end.
-function speak(text) {
+function speakBuiltIn(text) {
   return new Promise((resolve, reject) => {
     if (!('speechSynthesis' in window)) return reject(new Error('Speech is not available on this device.'));
-    usePlaybackAudio();
-    const say = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(text);
     const voice = pickVoice();
-    if (voice) { say.voice = voice; say.lang = voice.lang; } else { say.lang = 'en-GB'; }
-    // iOS sometimes leaves speech stuck in "paused" after other sound plays.
+    if (voice) { utterance.voice = voice; utterance.lang = voice.lang; } else { utterance.lang = 'en-GB'; }
     if (speechSynthesis.paused) speechSynthesis.resume();
-    const fallback = setTimeout(resolve, Math.max(5000, text.length * 90));   // longer text, longer wait
-    say.onend = () => { clearTimeout(fallback); resolve(); };
-    say.onerror = (e) => { clearTimeout(fallback); reject(new Error('Speech error: ' + (e.error || 'unknown'))); };
-    speechSynthesis.speak(say);
+    const fallback = setTimeout(resolve, Math.max(5000, text.length * 90));   // iOS doesn't always report the end
+    utterance.onend = () => { clearTimeout(fallback); resolve(); };
+    utterance.onerror = (e) => { clearTimeout(fallback); reject(new Error('Speech error: ' + (e.error || 'unknown'))); };
+    speechSynthesis.speak(utterance);
+  });
+}
+
+// Note lines that had no clip, so the checklist page can list them.
+function noteMissingClip(text) {
+  try {
+    const missing = JSON.parse(localStorage.getItem(MISSING_CLIPS_KEY)) || [];
+    if (!missing.includes(text)) {
+      missing.push(text);
+      localStorage.setItem(MISSING_CLIPS_KEY, JSON.stringify(missing.slice(-30)));
+    }
+  } catch (e) { /* ignore */ }
+}
+
+/* ---------- What the rest of the app uses ---------- */
+
+// Say a line. Lines are said one after another, never on top of each other.
+// Finishes when the line has been said.
+function speak(text) {
+  usePlaybackAudio();
+  const url = clipUrls[text];
+  if (!url) {
+    noteMissingClip(text);
+    return speakBuiltIn(text);
+  }
+  return new Promise((resolve, reject) => {
+    clipQueue.push({ text, url, resolve, reject });
+    playNextClip();
   });
 }
 
@@ -71,9 +127,16 @@ function say(text) {
   speak(text).catch(() => {});
 }
 
+// Stop talking now and forget anything waiting to be said.
 function stopSpeaking() {
+  const waiting = clipQueue;
+  clipQueue = [];
+  waiting.forEach((item) => item.resolve());
+  if (clipNow) { clipPlayer.pause(); clipNow.finish(); }
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
+
+loadVoiceClips();
 
 // The whistle plays through Web Audio (not an <audio> element). On iPad, an
 // <audio> element playing can silence the spoken cues that follow it.

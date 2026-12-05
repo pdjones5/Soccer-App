@@ -15,12 +15,14 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
 | `js/runner.js` | Runs one drill: get ready, sets, switch feet, rep counts, calls |
 | `js/drills.js` | Loads `drills.json` and checks each drill for mistakes |
 | `js/events.js` | Event log, saved on the iPad only |
-| `js/sound.js` | Spoken cues and the whistle |
+| `js/sound.js` | Plays the coach's voice clips (and the optional whistle) |
 | `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log) |
 | `js/app.js` | Shared: offline support, sound on silent, Home Screen detection |
 | `sw.js` | Service worker: keeps every file on the iPad so the app works offline |
 | `manifest.webmanifest`, `icons/` | Makes it installable (name, icon, landscape) |
 | `audio/whistle.wav` | Whistle for "go" and "done" |
+| `audio/voice/` | The coach's voice: recorded clips (British voice "Daniel") and `clips.json` |
+| `tools/make_voice_clips.py` | Makes the voice clips (developer tool, not part of the app) |
 | `css/app.css` | Styles |
 
 ## Editing drills
@@ -61,6 +63,25 @@ After you push a change to `drills.json`, it shows up the second time the app
 is opened (the first opening downloads it in the background). No version bump
 needed. A drill with a mistake is skipped, and the iPad checklist page says
 what's wrong.
+
+## The coach's voice
+
+Every line the coach says is a recorded clip in `audio/voice/`, made with
+the free, open-source Kokoro voice generator using its British voice
+"Daniel". Clips play even when the iPad is on silent, and work offline.
+
+**After adding or changing drills** (names, cues or calls), make the new
+clips. Until you do, those lines are said by the iPad's built-in voice,
+which sounds robotic and needs Silent Mode off. The checklist page lists
+any line that had no clip.
+
+```bash
+pip install kokoro-onnx soundfile        # once; also needs ffmpeg
+python3 tools/make_voice_clips.py --model-dir /path/to/kokoro-files
+```
+
+The model files are listed at the top of the script. Or ask Claude to run
+it. Commit the new files in `audio/voice/` and push.
 
 ## Deploying (GitHub Pages, free)
 

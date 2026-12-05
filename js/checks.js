@@ -218,19 +218,18 @@ const TESTS = [
   /* 2 ---------------------------------------------------------- */
   {
     id: 'speech',
-    title: 'Spoken cues, hands-free',
-    how: 'Turn the volume up, try it on silent, and tap Run. You will hear "Ready" now, then "Switch feet" ' +
+    title: 'Voice cues, hands-free',
+    how: 'Turn the volume up, put it on silent, and tap Run. You will hear "Ready" now, then "Switch feet" ' +
          '8 seconds later. Don\'t touch the screen in between, just like during a drill.',
     async run() {
       setResult('speech', 'running', 'Speaking…');
       try {
-        const voice = pickVoice();
         await speak('Ready.');
         await countdownLive('speech', 8, 'Next cue in');
         await speak('Switch feet.');
         setLive('speech', '');
         setResult('speech', 'check',
-          'Voice: ' + (voice ? voice.name : 'default') + '. Both cues were sent. ' + audioSessionNote(),
+          'Voice clips loaded: ' + clipCount() + '. Both cues were sent. ' + audioSessionNote(),
           'Did you hear "Ready", then "Switch feet" without touching anything?');
       } catch (e) {
         setLive('speech', '');
@@ -746,6 +745,7 @@ function checksOnLoad() {
   // Footer: drill file and event log, for checking Stage 1 on the iPad.
   showDrillFileStatus();
   showEventLog();
+  showVoiceClips();
 
   // Footer: offline file status.
   askServiceWorker().then((s) => {
@@ -801,35 +801,16 @@ async function showEventLog() {
   $('last-error').classList.toggle('has-problem', !!err);
 }
 
-/* ---------- Coach voice picker (saved on this device) ---------- */
+/* ---------- Voice clips readout ---------- */
 
-function fillVoicePicker() {
-  const select = $('voice-select');
-  const voices = coachVoices();
-  const current = pickVoice();
-  select.innerHTML = '';
-  if (!voices.length) {
-    select.innerHTML = '<option>No English voices found yet</option>';
-    return;
-  }
-  voices.forEach((v) => {
-    const option = document.createElement('option');
-    option.value = v.name;
-    option.textContent = v.name + ' (' + v.lang + ')';
-    if (current && v.name === current.name) option.selected = true;
-    select.appendChild(option);
-  });
+async function showVoiceClips() {
+  await loadVoiceClips();
+  let missing = [];
+  try { missing = JSON.parse(localStorage.getItem(MISSING_CLIPS_KEY)) || []; } catch (e) { missing = []; }
+  $('voice-clips').textContent = 'Voice clips: ' + clipCount() + ' of ' + Object.keys(clipFiles).length + ' loaded (voice: Daniel).' +
+    (missing.length ? ' Lines with no clip, said by the built-in voice: ' + missing.join(' | ') : '');
+  $('voice-clips').classList.toggle('has-problem', missing.length > 0 || clipCount() === 0);
 }
-
-$('voice-select').addEventListener('change', () => {
-  localStorage.setItem(VOICE_KEY, $('voice-select').value);
-});
-$('voice-preview').addEventListener('click', () => {
-  stopSpeaking();
-  say('Right foot. Get ready. Three, two, one, go! Ten seconds left. Switch feet.');
-});
-if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', fillVoicePicker);
-fillVoicePicker();
 
 $('timer-stop').addEventListener('click', closeTimer);
 $('camera-stop').addEventListener('click', closeCamera);
@@ -841,6 +822,7 @@ $('reset-all').addEventListener('click', async () => {
   localStorage.removeItem(INTERRUPT_KEY);
   localStorage.removeItem(CAM_TEST_KEY);
   localStorage.removeItem(LAST_ERROR_KEY);
+  localStorage.removeItem(MISSING_CLIPS_KEY);
   try { await idbPut('savetest', null); } catch (e) { /* ignore */ }
   TESTS.forEach((t) => { setLive(t.id, ''); renderTest(t.id); });
 });
