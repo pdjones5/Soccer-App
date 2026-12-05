@@ -3,7 +3,7 @@
     "getReadySeconds": 5,
     "switchSeconds": 8,
     "repSeconds": 4,
-    "whistle": true
+    "whistle": false
   },
   "drills": [
     {
@@ -183,11 +183,11 @@
       "footMode": "alternating",
       "duration": { "seconds": 40 },
       "cues": [
-        "Quick alternating touches.",
-        "Look up at the screen and say out loud what you see.",
+        "Quick alternating touches with your eyes up, not on the ball.",
+        "Repeat each call out loud.",
         "Feel the ball, don't watch it."
       ],
-      "calls": { "everySeconds": [3, 5], "show": ["3", "7", "5", "9", "2", "red", "blue", "green", "yellow"] },
+      "calls": { "everySeconds": [3, 5], "say": ["Three", "Seven", "Five", "Nine", "Two", "Red", "Blue", "Green", "Yellow"] },
       "metric": "touches",
       "progression": ["Slow touches", "Faster touches", "Faster calls", "Call it before it changes"]
     },

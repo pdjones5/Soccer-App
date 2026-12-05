@@ -160,7 +160,8 @@ function openIntro(drill) {
    ================================================================ */
 
 function startDrill() {
-  unlockSound();          // must happen during the tap, so later cues can play
+  if (settings.whistle) unlockSound();   // must happen during the tap, so later whistles can play
+  else usePlaybackAudio();
   touchSession(currentDrill.name);
   logEvent('drill_start', { drillId: currentDrill.id, footMode: currentDrill.footMode });
   runner = new DrillRunner(currentDrill, settings, drawRun, finishDrill);
@@ -181,7 +182,10 @@ function drawRun() {
 
   let phase = '';
   let big = '';
-  if (v.resumeCountdown > 0) {
+  if (v.briefing) {
+    phase = 'Listen';
+    big = '';
+  } else if (v.resumeCountdown > 0) {
     phase = 'Get ready';
     big = String(Math.ceil(v.resumeCountdown / 1000));
   } else if (v.kind === 'ready') {
@@ -329,11 +333,20 @@ function restoreDrill() {
 $('intro-back').addEventListener('click', () => show('view-list'));
 $('intro-start').addEventListener('click', startDrill);
 $('run-pause').addEventListener('click', () => { runner.pause(); saveProgress(true); });
-$('run-resume').addEventListener('click', () => { unlockSound(); keepScreenOn(); runner.resume(); });
+$('run-resume').addEventListener('click', () => { if (settings.whistle) unlockSound(); keepScreenOn(); runner.resume(); });
 $('run-end').addEventListener('click', endDrillEarly);
 $('wrap-done').addEventListener('click', finishSession);
 $('wrap-another').addEventListener('click', () => show('view-list'));
 $('end-home').addEventListener('click', () => show('view-list'));
+
+// Small version label next to the parent link, so we can tell which version is running.
+function showVersion() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'status') $('app-version').textContent = 'Version ' + event.data.version;
+  });
+  navigator.serviceWorker.ready.then((reg) => reg.active && reg.active.postMessage({ type: 'status' }));
+}
 
 async function startApp() {
   preloadWhistle();
@@ -349,6 +362,7 @@ async function startApp() {
     console.error(e);
   }
   buildList();
+  showVersion();
   if (!restoreDrill()) show('view-list');
 }
 

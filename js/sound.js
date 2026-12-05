@@ -11,8 +11,8 @@ function pickVoice() {
          voices.find((v) => v.lang && v.lang.startsWith('en')) || null;
 }
 
-// Say a short cue. Finishes when the speech ends, or after 5 seconds,
-// because iOS doesn't always report the end.
+// Say something. Finishes when the speech ends, or after a time based on
+// its length, because iOS doesn't always report the end.
 function speak(text) {
   return new Promise((resolve, reject) => {
     if (!('speechSynthesis' in window)) return reject(new Error('Speech is not available on this device.'));
@@ -23,7 +23,7 @@ function speak(text) {
     if (voice) say.voice = voice;
     // iOS sometimes leaves speech stuck in "paused" after other sound plays.
     if (speechSynthesis.paused) speechSynthesis.resume();
-    const fallback = setTimeout(resolve, 5000);
+    const fallback = setTimeout(resolve, Math.max(5000, text.length * 90));   // longer text, longer wait
     say.onend = () => { clearTimeout(fallback); resolve(); };
     say.onerror = (e) => { clearTimeout(fallback); reject(new Error('Speech error: ' + (e.error || 'unknown'))); };
     speechSynthesis.speak(say);

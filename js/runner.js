@@ -61,15 +61,26 @@ class DrillRunner {
 
   /* ----- Controls ----- */
 
+  // Start: first the coach reads the drill out loud ("briefing"), because
+  // the screen faces away from him. Then get ready, 3-2-1, go.
   start() {
     this.paused = false;
-    this.enterStep();
-    this.startClock();
+    this.briefing = true;
+    const intro = this.drill.name + '. ' + this.drill.cues.join(' ');
+    speak(intro).catch(() => {}).then(() => {
+      if (!this.briefing || this.stopped) return;
+      this.briefing = false;
+      if (this.paused) { this.needsEnter = true; return; }   // paused during the briefing
+      this.enterStep();
+      this.startClock();
+    });
+    this.onChange();
   }
 
   pause() {
     if (this.finished || this.paused) return;
     this.paused = true;
+    if (this.briefing) { this.briefing = false; this.needsEnter = true; }   // skip the rest of the briefing
     stopSpeaking();
     this.onChange();
   }
@@ -78,6 +89,13 @@ class DrillRunner {
     if (this.finished) return;
     this.paused = false;
     this.lastTick = Date.now();
+    if (this.needsEnter) {            // paused before the drill really began
+      this.needsEnter = false;
+      this.enterStep();
+      this.startClock();
+      this.onChange();
+      return;
+    }
     // After a pause in a set, give 3 seconds to get set again.
     if (this.step().kind === 'work') {
       this.resumeCountdown = 3000;
@@ -87,10 +105,12 @@ class DrillRunner {
     this.onChange();
   }
 
-  stop() {
+  // Stop the clock. keepSpeaking: let the last cue finish (used at the end of a drill).
+  stop(keepSpeaking) {
+    this.stopped = true;
     clearInterval(this.timer);
     this.timer = null;
-    stopSpeaking();
+    if (!keepSpeaking) stopSpeaking();
   }
 
   /* ----- Saving and restoring (so an iPadOS restart doesn't lose his place) ----- */
@@ -154,13 +174,8 @@ class DrillRunner {
   // "Go" and "time's up" sounds: the whistle, or spoken words if the
   // whistle is turned off in drills.json ("whistle": false).
   goSound() {
-    if (this.settings.whistle === false) say('Go.');
-    else playWhistle().catch(() => say('Go.'));
-  }
-
-  endSound() {
-    if (this.settings.whistle === false) say('Time.');
-    else playWhistle().catch(() => {});
+    if (this.settings.whistle) playWhistle().catch(() => say('Go!'));
+    else say('Go!');
   }
 
   // He can't see the screen from the mat, so count the last 3 seconds out loud.
@@ -174,9 +189,9 @@ class DrillRunner {
   nextStep() {
     if (this.stepIndex >= this.steps.length - 1) {
       this.finished = true;
-      this.stop();
-      this.endSound();
-      setTimeout(() => say('Done.'), 900);
+      this.stop(true);
+      if (this.settings.whistle) playWhistle().catch(() => {});
+      say('Done.');
       this.onFinish();
       return;
     }
@@ -224,6 +239,7 @@ class DrillRunner {
       call: this.call,
       callIsShown: !!(this.drill.calls && this.drill.calls.show),
       paused: this.paused,
+      briefing: !!this.briefing,
       resumeCountdown: this.resumeCountdown,
       finished: this.finished
     };

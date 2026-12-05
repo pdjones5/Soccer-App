@@ -49,10 +49,13 @@ Drills live in `drills.json`, not in code. Each drill looks like this:
 - **duration**: `seconds` counts down. `reps` are counted out loud, one every
   `repSeconds` (set at the top of the file).
 - **calls** (optional): random calls during the set, every 2–4 seconds here.
-  Use `"say"` for spoken calls, or `"show"` for big words on screen (eyes-up
-  drills). The colours red, blue, green and yellow are shown in that colour.
+  Use `"say"` for spoken calls (the screen faces away from him, so this is
+  the normal choice). `"show"` puts big words on screen instead.
 - **settings** at the top: `getReadySeconds`, `switchSeconds` (the break when
   switching feet), `repSeconds` (pace of rep counting).
+  `whistle`: `false` (default) uses spoken "3, 2, 1, Go!" only. `true` adds
+  the whistle, but on the iPad the voice went silent after the whistle played,
+  so leave it off unless checklist test 3 passes.
 
 After you push a change to `drills.json`, it shows up the second time the app
 is opened (the first opening downloads it in the background). No version bump
