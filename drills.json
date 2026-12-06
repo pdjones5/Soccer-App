@@ -4,7 +4,7 @@
     "switchSeconds": 8,
     "repSeconds": 4,
     "whistle": false,
-    "voiceLeadMs": 200
+    "voiceLeadMs": 0
   },
   "drills": [
     {
@@ -288,7 +288,7 @@
         "When you hear a number, dribble along the arrows to that spot, then back to 1.",
         "Small touches, keep it close."
       ],
-      "calls": { "everySeconds": [4, 6], "say": ["Two", "Three", "Four", "Five", "Six"] },
+      "calls": { "everySeconds": [3, 3], "say": ["Two", "Three", "Four", "Five", "Six"] },
       "metric": "spots reached",
       "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Use only the outside of your foot"]
     },
@@ -297,12 +297,13 @@
       "name": "Around the Field",
       "level": "core",
       "footMode": "combined",
-      "duration": { "seconds": 45 },
+      "duration": { "seconds": 30 },
       "cues": [
         "Start on 1, in the centre.",
         "Dribble to 2, then 3, 4, 5, 6 and back to 1, following the arrows.",
-        "Keep going round. Small touches, ball close."
+        "When you hear reverse, turn and go the other way."
       ],
+      "calls": { "everySeconds": [4, 7], "firstAfterSeconds": 5, "say": ["Reverse"] },
       "metric": "laps",
       "progression": ["Slow and controlled", "Faster laps", "Eyes up", "Go the other way round"]
     },
@@ -331,7 +332,7 @@
         "When you hear a number, dribble to that spot, then back to 1.",
         "Right foot first, then left."
       ],
-      "calls": { "everySeconds": [4, 6], "say": ["Two", "Three", "Four", "Five", "Six"] },
+      "calls": { "everySeconds": [3, 3], "say": ["Two", "Three", "Four", "Five", "Six"] },
       "metric": "spots reached",
       "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Use only the outside of your foot"]
     }

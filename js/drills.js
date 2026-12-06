@@ -4,7 +4,7 @@
   so one typo can't break the app.
 */
 
-const DEFAULT_SETTINGS = { getReadySeconds: 5, switchSeconds: 8, repSeconds: 4, whistle: false, voiceLeadMs: 200 };
+const DEFAULT_SETTINGS = { getReadySeconds: 5, switchSeconds: 8, repSeconds: 4, whistle: false, voiceLeadMs: 0 };
 const LEVELS = ['core', 'challenge'];
 const FOOT_MODES = ['right', 'left', 'alternating', 'combined'];
 
@@ -32,6 +32,7 @@ function checkDrill(d) {
     if (!Array.isArray(every) || every.length !== 2 || !every.every(isPositive)) problems.push('"calls.everySeconds" must be [min, max]');
     const list = c && (c.say || c.show);
     if (!Array.isArray(list) || list.length === 0 || !list.every(isText)) problems.push('"calls" needs a "say" or "show" list');
+    if (c && c.firstAfterSeconds !== undefined && !(c.firstAfterSeconds >= 0)) problems.push('"calls.firstAfterSeconds" must be a number');
   }
   return problems;
 }

@@ -56,9 +56,26 @@ function playNextClip() {
   item.finish = finish;
   item.timer = setTimeout(() => finish(), 20000);   // safety net
   clipPlayer.onended = () => finish();
+  const askedAt = performance.now();
+  clipPlayer.onplaying = () => noteVoiceDelay(performance.now() - askedAt);
   clipPlayer.src = item.url;
   clipPlayer.play().catch((e) => finish(e));
 }
+
+/* ---------- How long this device takes to start a clip ---------- */
+
+// Measured every time a clip starts, and remembered on this device. The drill
+// timer starts cues this much early so they're heard on the beat.
+const VOICE_DELAY_KEY = 'footwork.voiceDelayMs';
+let voiceDelay = Number(localStorage.getItem(VOICE_DELAY_KEY)) || 250;   // a guess until measured
+
+function noteVoiceDelay(ms) {
+  if (!(ms > 0 && ms < 1500)) return;                // ignore odd readings
+  voiceDelay = Math.round(voiceDelay * 0.7 + ms * 0.3);   // smooth it out
+  try { localStorage.setItem(VOICE_DELAY_KEY, String(voiceDelay)); } catch (e) { /* ignore */ }
+}
+
+function voiceDelayMs() { return voiceDelay; }
 
 /* ---------- Built-in voice (fallback only) ---------- */
 
@@ -125,6 +142,13 @@ function speak(text) {
 // Say something and don't wait or care if it fails (for drill cues).
 function say(text) {
   speak(text).catch(() => {});
+}
+
+// Say something right now, cutting off anything still being said. For cues
+// that must land on the beat: 3-2-1, "Go!", rep counts.
+function sayNow(text) {
+  stopSpeaking();
+  say(text);
 }
 
 // Stop talking now and forget anything waiting to be said.

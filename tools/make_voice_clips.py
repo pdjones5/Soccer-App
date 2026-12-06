@@ -33,6 +33,7 @@ from pathlib import Path
 
 VOICE = "bm_daniel"   # British male. The only voice used.
 SPEED = 1.0
+SHORT_SPEED = 1.2
 ROOT = Path(__file__).resolve().parent.parent
 CLIP_DIR = ROOT / "audio" / "voice"
 
@@ -89,12 +90,17 @@ def main():
         target = CLIP_DIR / name
         if target.exists():
             continue
-        audio, rate = kokoro.create(line, voice=VOICE, speed=SPEED, lang="en-gb")
+        # Short cues (numbers, "Go!", calls) are said a bit quicker so they fit the beat.
+        speed = SHORT_SPEED if len(line.split()) <= 3 else SPEED
+        audio, rate = kokoro.create(line, voice=VOICE, speed=speed, lang="en-gb")
         with tempfile.NamedTemporaryFile(suffix=".wav") as wav:
             sf.write(wav.name, audio, rate)
             # Mono MP3, a little louder and evened out so cues carry across the room.
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav.name,
-                            "-af", "silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-14:TP=-1.5",
+                            # Trim silence at the start and end, then even out the volume.
+                            "-af", "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                                   "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                                   "loudnorm=I=-14:TP=-1.5",
                             "-ac", "1", "-ar", "24000",
                             "-b:a", "64k", str(target)], check=True)
         made += 1

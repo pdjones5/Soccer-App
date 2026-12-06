@@ -43,9 +43,7 @@ class DrillRunner {
   constructor(drill, settings, onChange, onFinish) {
     this.drill = drill;
     this.settings = settings;
-    // Voice cues start this many ms early, so they're heard right when the
-    // screen changes (iOS takes a moment to start a clip). Set in drills.json.
-    this.lead = settings.voiceLeadMs || 0;
+
     this.steps = buildSteps(drill, settings);
     this.onChange = onChange;
     this.onFinish = onFinish;
@@ -61,6 +59,11 @@ class DrillRunner {
   }
 
   step() { return this.steps[this.stepIndex]; }
+
+  // Timed voice cues start this many ms early, so they're heard right when the
+  // screen changes: the delay this device takes to start a clip (measured,
+  // see js/sound.js) plus voiceLeadMs from drills.json.
+  get lead() { return voiceDelayMs() + (this.settings.voiceLeadMs || 0); }
 
   /* ----- Controls ----- */
 
@@ -182,8 +185,8 @@ class DrillRunner {
   // "Go" and "time's up" sounds: the whistle, or spoken words if the
   // whistle is turned off in drills.json ("whistle": false).
   goSound() {
-    if (this.settings.whistle) playWhistle().catch(() => say('Go!'));
-    else say('Go!');
+    if (this.settings.whistle) playWhistle().catch(() => sayNow('Go!'));
+    else sayNow('Go!');
   }
 
   // He can't see the screen from the mat, so count the last 3 seconds out
@@ -192,7 +195,7 @@ class DrillRunner {
     [3, 2, 1, 0].forEach((n) => {
       const at = step.ms - n * 1000 - this.lead;
       if (at > 0 && before < at && after >= at) {
-        if (n > 0) say(String(n));
+        if (n > 0) sayNow(String(n));
         else { this.goSaid = true; this.goSound(); }
       }
     });
@@ -217,7 +220,7 @@ class DrillRunner {
       // Count each finished rep out loud, a little early (see this.lead).
       const repsDone = Math.floor((after + this.lead) / step.repMs);
       if (repsDone > Math.floor((before + this.lead) / step.repMs) && repsDone >= 1 && repsDone <= step.reps) {
-        say(String(repsDone));
+        sayNow(String(repsDone));
       }
     } else if (step.ms >= 25000 && before < step.ms - 10000 - this.lead && after >= step.ms - 10000 - this.lead) {
       say('Ten seconds left.');
@@ -227,7 +230,9 @@ class DrillRunner {
     const calls = this.drill.calls;
     if (!calls) return;
     const [min, max] = calls.everySeconds;
-    if (this.nextCallAt === null) this.nextCallAt = after + randomBetween(min, max) * 1000;
+    // First call soon after "Go!" (1 second unless the drill says otherwise).
+    const first = calls.firstAfterSeconds !== undefined ? calls.firstAfterSeconds : 1;
+    if (this.nextCallAt === null) this.nextCallAt = first * 1000;
     if (after >= this.nextCallAt && step.ms - after > 2000) {
       const list = calls.say || calls.show;
       const options = list.filter((c) => c !== this.call);   // never the same call twice in a row

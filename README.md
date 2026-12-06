@@ -51,13 +51,16 @@ Drills live in `drills.json`, not in code. Each drill looks like this:
 - **duration**: `seconds` counts down. `reps` are counted out loud, one every
   `repSeconds` (set at the top of the file).
 - **calls** (optional): random calls during the set, every 2–4 seconds here.
+  The first call comes 1 second after "Go!" unless `"firstAfterSeconds"`
+  says otherwise.
   Use `"say"` for spoken calls (the screen faces away from him, so this is
   the normal choice). `"show"` puts big words on screen instead.
 - **settings** at the top: `getReadySeconds`, `switchSeconds` (the break when
   switching feet), `repSeconds` (pace of rep counting).
-  `voiceLeadMs`: how many milliseconds early the voice starts counting, so
-  it's heard right as the screen changes (default 200; raise it if the
-  voice is behind, lower it if it's ahead).
+  `voiceLeadMs`: extra milliseconds to start counting cues early. The app
+  already measures how long the iPad takes to start a clip and allows for
+  that; raise this if the voice is still behind, use a negative number if
+  it's ahead. Default 0.
   `whistle`: `false` (default) uses spoken "3, 2, 1, Go!" only. `true` adds
   the whistle, but on the iPad the voice went silent after the whistle played,
   so leave it off unless checklist test 3 passes.
