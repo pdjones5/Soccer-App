@@ -276,6 +276,64 @@
       ],
       "metric": "clean reps",
       "progression": ["Slow and controlled", "On the count", "Eyes up", "Faster count"]
+    },
+    {
+      "id": "number-call",
+      "name": "Number Call",
+      "level": "core",
+      "footMode": "combined",
+      "duration": { "seconds": 40 },
+      "cues": [
+        "Start with the ball on 1, in the centre.",
+        "When you hear a number, dribble along the arrows to that spot, then back to 1.",
+        "Small touches, keep it close."
+      ],
+      "calls": { "everySeconds": [4, 6], "say": ["Two", "Three", "Four", "Five", "Six"] },
+      "metric": "spots reached",
+      "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Use only the outside of your foot"]
+    },
+    {
+      "id": "around-the-field",
+      "name": "Around the Field",
+      "level": "core",
+      "footMode": "combined",
+      "duration": { "seconds": 45 },
+      "cues": [
+        "Start on 1, in the centre.",
+        "Dribble to 2, then 3, 4, 5, 6 and back to 1, following the arrows.",
+        "Keep going round. Small touches, ball close."
+      ],
+      "metric": "laps",
+      "progression": ["Slow and controlled", "Faster laps", "Eyes up", "Go the other way round"]
+    },
+    {
+      "id": "spoke-runs",
+      "name": "Spoke Runs",
+      "level": "challenge",
+      "footMode": "combined",
+      "duration": { "seconds": 40 },
+      "cues": [
+        "Start on 1, in the centre.",
+        "Dribble out to 3 and back, then 4 and back, then 5 and back.",
+        "At each number, pull the ball back with your sole to turn."
+      ],
+      "metric": "spoke runs",
+      "progression": ["Slow and controlled", "Faster runs", "Eyes up", "A different turn each time"]
+    },
+    {
+      "id": "one-foot-number-call",
+      "name": "One-Foot Number Call",
+      "level": "challenge",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Number Call with one foot only.",
+        "When you hear a number, dribble to that spot, then back to 1.",
+        "Right foot first, then left."
+      ],
+      "calls": { "everySeconds": [4, 6], "say": ["Two", "Three", "Four", "Five", "Six"] },
+      "metric": "spots reached",
+      "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Use only the outside of your foot"]
     }
   ]
 }
