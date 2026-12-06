@@ -195,7 +195,7 @@ function drawRun() {
     phase = 'Switch feet';
     big = String(Math.ceil(v.remainingMs / 1000));
   } else if (v.reps) {
-    phase = 'Rep';
+    phase = 'Reps done';
     big = v.rep + ' of ' + v.reps;
   } else {
     phase = '';
@@ -220,7 +220,7 @@ function drawRun() {
   if (v.paused) {
     $('paused-where').textContent = currentDrill.name + ' · ' + v.sideName +
       (v.kind === 'work' && !v.reps ? ' · ' + formatClock(v.remainingMs) + ' left' : '') +
-      (v.kind === 'work' && v.reps ? ' · rep ' + v.rep + ' of ' + v.reps : '');
+      (v.kind === 'work' && v.reps ? ' · ' + v.rep + ' of ' + v.reps + ' reps done' : '');
   }
 
   saveProgress();

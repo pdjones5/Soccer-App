@@ -55,6 +55,9 @@ Drills live in `drills.json`, not in code. Each drill looks like this:
   the normal choice). `"show"` puts big words on screen instead.
 - **settings** at the top: `getReadySeconds`, `switchSeconds` (the break when
   switching feet), `repSeconds` (pace of rep counting).
+  `voiceLeadMs`: how many milliseconds early the voice starts counting, so
+  it's heard right as the screen changes (default 200; raise it if the
+  voice is behind, lower it if it's ahead).
   `whistle`: `false` (default) uses spoken "3, 2, 1, Go!" only. `true` adds
   the whistle, but on the iPad the voice went silent after the whistle played,
   so leave it off unless checklist test 3 passes.

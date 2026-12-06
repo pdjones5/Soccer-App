@@ -43,6 +43,9 @@ class DrillRunner {
   constructor(drill, settings, onChange, onFinish) {
     this.drill = drill;
     this.settings = settings;
+    // Voice cues start this many ms early, so they're heard right when the
+    // screen changes (iOS takes a moment to start a clip). Set in drills.json.
+    this.lead = settings.voiceLeadMs || 0;
     this.steps = buildSteps(drill, settings);
     this.onChange = onChange;
     this.onFinish = onFinish;
@@ -143,9 +146,13 @@ class DrillRunner {
 
     if (this.resumeCountdown > 0) {
       this.resumeCountdown -= dt;
+      if (this.resumeCountdown <= this.lead && !this.goSaid) {
+        this.goSaid = true;
+        this.goSound();
+      }
       if (this.resumeCountdown <= 0) {
         this.resumeCountdown = 0;
-        this.goSound();
+        this.goSaid = false;
       }
       this.onChange();
       return;
@@ -168,7 +175,8 @@ class DrillRunner {
     this.nextCallAt = null;
     if (step.kind === 'ready') say(SIDE_NAMES[step.side] + '. Get ready.');
     if (step.kind === 'switch') say('Switch feet. ' + SIDE_NAMES[step.side] + ' next.');
-    if (step.kind === 'work') this.goSound();
+    if (step.kind === 'work' && !this.goSaid) this.goSound();
+    this.goSaid = false;
   }
 
   // "Go" and "time's up" sounds: the whistle, or spoken words if the
@@ -178,11 +186,15 @@ class DrillRunner {
     else say('Go!');
   }
 
-  // He can't see the screen from the mat, so count the last 3 seconds out loud.
+  // He can't see the screen from the mat, so count the last 3 seconds out
+  // loud, then "Go!" (0). Each is said a little early (this.lead).
   countdownCues(step, before, after) {
-    [3, 2, 1].forEach((n) => {
-      const at = step.ms - n * 1000;
-      if (at > 0 && before < at && after >= at) say(String(n));
+    [3, 2, 1, 0].forEach((n) => {
+      const at = step.ms - n * 1000 - this.lead;
+      if (at > 0 && before < at && after >= at) {
+        if (n > 0) say(String(n));
+        else { this.goSaid = true; this.goSound(); }
+      }
     });
   }
 
@@ -202,11 +214,12 @@ class DrillRunner {
   // Cues during a set: "ten seconds left", rep counts, and random calls.
   workCues(step, before, after) {
     if (step.reps) {
-      const repsDone = Math.floor(after / step.repMs);
-      if (repsDone > Math.floor(before / step.repMs) && repsDone >= 1 && repsDone <= step.reps) {
+      // Count each finished rep out loud, a little early (see this.lead).
+      const repsDone = Math.floor((after + this.lead) / step.repMs);
+      if (repsDone > Math.floor((before + this.lead) / step.repMs) && repsDone >= 1 && repsDone <= step.reps) {
         say(String(repsDone));
       }
-    } else if (step.ms >= 25000 && before < step.ms - 10000 && after >= step.ms - 10000) {
+    } else if (step.ms >= 25000 && before < step.ms - 10000 - this.lead && after >= step.ms - 10000 - this.lead) {
       say('Ten seconds left.');
       return;
     }
@@ -234,7 +247,8 @@ class DrillRunner {
       side: step.side,
       sideName: SIDE_NAMES[step.side],
       remainingMs,
-      rep: step.reps ? Math.min(step.reps, Math.floor(this.stepElapsed / step.repMs) + 1) : null,
+      // Reps finished so far: the same number the voice says.
+      rep: step.reps ? Math.min(step.reps, Math.floor(this.stepElapsed / step.repMs)) : null,
       reps: step.reps || null,
       call: this.call,
       callIsShown: !!(this.drill.calls && this.drill.calls.show),

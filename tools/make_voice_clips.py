@@ -94,7 +94,8 @@ def main():
             sf.write(wav.name, audio, rate)
             # Mono MP3, a little louder and evened out so cues carry across the room.
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav.name,
-                            "-af", "loudnorm=I=-14:TP=-1.5", "-ac", "1", "-ar", "24000",
+                            "-af", "silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-14:TP=-1.5",
+                            "-ac", "1", "-ar", "24000",
                             "-b:a", "64k", str(target)], check=True)
         made += 1
         print("made:", line)

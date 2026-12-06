@@ -3,7 +3,8 @@
     "getReadySeconds": 5,
     "switchSeconds": 8,
     "repSeconds": 4,
-    "whistle": false
+    "whistle": false,
+    "voiceLeadMs": 200
   },
   "drills": [
     {
