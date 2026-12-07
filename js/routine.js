@@ -2,7 +2,7 @@
   Today's routine: an optional warm-up, then 4 one-foot drills and
   4 both-feet drills, taking turns, with a short rest between drills.
 
-  - Core drills only.
+  - Core drills only, or Core and Challenge if the parent picks that level.
   - A different mix each day. The day's date picks the mix, so the routine
     is the same all day (if he opens it twice, it doesn't change).
   - It never looks at what he did before. No data about him changes it.
@@ -39,10 +39,11 @@ function shuffled(list, random) {
 }
 
 // Returns { warmUp: drill or null, drills: [drill, ...] }.
-function buildRoutine(drills, settings, date) {
+// level: 'core' (Core drills only) or 'mixed' (Core and Challenge).
+function buildRoutine(drills, settings, date, level) {
   const random = seededRandom(todaySeed(date));
   const warmUp = drills.find((d) => d.id === settings.warmUpDrillId) || null;
-  const core = drills.filter((d) => d.level === 'core' && d !== warmUp);
+  const core = drills.filter((d) => (level === 'mixed' || d.level === 'core') && d !== warmUp);
   const oneFoot = shuffled(core.filter(isOneFoot), random).slice(0, ROUTINE_ONE_FOOT);
   // Both feet: at least one alternating and one combined drill, if there are any.
   const alternating = shuffled(core.filter((d) => d.footMode === 'alternating'), random);

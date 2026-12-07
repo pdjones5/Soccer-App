@@ -14,13 +14,14 @@
   whenever there's internet. So after you edit drills.json and push, the
   change shows up the next time the app is opened. No version bump needed.
 */
-const VERSION = 'stage2-2';
+const VERSION = 'stage3-1';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [
   './',
   'index.html',
   'checks.html',
+  'parent.html',
   'manifest.webmanifest',
   'css/app.css',
   'js/app.js',
@@ -31,6 +32,10 @@ const ASSETS = [
   'js/profile.js',
   'js/routine.js',
   'js/bests.js',
+  'js/metrics.js',
+  'js/data.js',
+  'js/gate.js',
+  'js/parent.js',
   'js/runner.js',
   'js/main.js',
   'drills.json',

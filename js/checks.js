@@ -829,27 +829,7 @@ $('reset-all').addEventListener('click', async () => {
   TESTS.forEach((t) => { setLive(t.id, ''); renderTest(t.id); });
 });
 
-/* ---------- Player profile (name and weaker foot) ---------- */
-
-function showProfile() {
-  const profile = getProfile();
-  $('profile-name').value = profile.name;
-  $('profile-foot').value = profile.weakerFoot;
-}
-
-$('profile-form').addEventListener('submit', (event) => {
-  event.preventDefault();
-  saveProfile({ name: $('profile-name').value, weakerFoot: $('profile-foot').value });
-  showProfile();
-  $('profile-saved').textContent = 'Saved.';
-});
-$('profile-hear').addEventListener('click', () => {
-  saveProfile({ name: $('profile-name').value, weakerFoot: $('profile-foot').value });
-  unlockVoice();
-  sayName();
-});
-
-showProfile();
 buildPage();
 checksOnLoad();
+parentGate(() => {});   // the passcode screen covers this page until it's entered
 preloadWhistle();

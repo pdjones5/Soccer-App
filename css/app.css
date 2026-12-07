@@ -340,3 +340,48 @@ button.small { min-height: 40px; padding: 6px 14px; background: var(--line); col
 .best-line { font-size: 20px; margin: 4px 0 0; color: var(--text); }
 .profile-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 6px 0 12px; }
 .profile-form input, .profile-form select { font-size: 16px; padding: 6px 8px; border-radius: 8px; }
+
+/* ---------- Stage 3: parent gate and parent view ---------- */
+
+.gate {
+  position: fixed; inset: 0; z-index: 100; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+body.gate-up { overflow: hidden; }
+.gate-box { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px; }
+.gate-box h1 { margin: 0; font-size: 30px; }
+.gate-box p { margin: 0; color: var(--muted); }
+.gate-box input {
+  font-size: 30px; letter-spacing: 0.3em; padding: 10px 14px; border-radius: 12px;
+  border: 2px solid var(--line); background: var(--panel); color: var(--text);
+}
+.gate-message { color: var(--check) !important; min-height: 1.4em; }
+.gate-buttons { display: flex; align-items: center; gap: 20px; }
+.gate-back { color: var(--muted); }
+.gate-box .link-button { align-self: flex-start; font-size: 15px; }
+
+.parent-main { padding: 0 20px 30px; max-width: 1200px; }
+.parent-note { color: var(--muted); font-size: 15px; margin: 4px 0 14px; }
+.parent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 760px) { .parent-grid { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; overflow-x: auto; }
+.panel h2 { font-size: 19px; margin: 0 0 8px; }
+.panel h2 + div p, #lengths p, #returns p { margin: 0 0 6px; }
+#lengths { margin-bottom: 14px; }
+.panel-hint { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+.data-table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.data-table th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 10px 6px 0; border-bottom: 1px solid var(--line); }
+.data-table td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+.data-table td.empty { color: var(--muted); border: 0; }
+.data-table td.flag { color: var(--check); font-weight: 700; }
+.settings-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 0 0 10px; }
+.settings-form input, .settings-form select { font-size: 17px; padding: 6px 8px; border-radius: 8px; margin-left: 6px; }
+.saved-note { color: var(--accent); }
+.data-buttons { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 8px; }
+.file-button {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 10px 20px; border-radius: 12px;
+  background: var(--line); color: var(--text); font-weight: 700; cursor: pointer;
+}
+button.danger { background: var(--fail); color: #fff; }
+.parent-links { color: var(--muted); font-size: 15px; }
+.parent-links a { color: var(--muted); }

@@ -16,7 +16,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="back" href="index.html">‹ Drills</a>
+    <a class="back" href="parent.html">‹ Parent view</a>
     <h1>iPad checklist</h1>
     <span class="status-line" id="app-status"></span>
   </header>
@@ -29,18 +29,6 @@
 
   <!-- Parent-only info for testing Stage 1 -->
   <section class="parent-info">
-    <!-- Kept on this iPad only. Never synced or sent anywhere. -->
-    <form class="profile-form" id="profile-form">
-      <strong>Player:</strong>
-      <label>First name <input id="profile-name" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false"></label>
-      <label>Weaker foot
-        <select id="profile-foot"><option value="left">Left</option><option value="right">Right</option></select>
-      </label>
-      <button class="small" type="submit">Save</button>
-      <button class="small" type="button" id="profile-hear">Hear name</button>
-      <span id="profile-saved"></span>
-    </form>
-    <p>The name stays on this iPad. The coach says it with the iPad's built-in voice (so not on Silent). One-foot drills in the routine start with the weaker foot.</p>
     <p id="voice-clips">Voice clips: checking…</p>
     <p id="drill-file">Drill file: checking…</p>
     <p id="last-error"></p>
@@ -52,7 +40,7 @@
 
   <footer class="footer">
     <span id="sw-version">Offline files: checking…</span>
-    <button class="small" id="reset-all">Clear all results</button>
+    <button class="small" id="reset-all">Clear test results</button>
   </footer>
 
   <!-- Full-screen countdown for the "visible from 6 feet" test -->
@@ -73,6 +61,9 @@
   <script src="js/events.js"></script>
   <script src="js/drills.js"></script>
   <script src="js/profile.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/bests.js"></script>
+  <script src="js/gate.js"></script>
   <script src="js/checks.js"></script>
 </body>
 </html>

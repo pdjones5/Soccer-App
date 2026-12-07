@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1f17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Footwork">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <title>Parent · Footwork Mat</title>
+</head>
+<body class="parent-page">
+  <header class="topbar">
+    <a class="back" href="index.html">‹ Drills</a>
+    <h1>Parent view</h1>
+    <span class="status-line">Only on this iPad · behind your passcode</span>
+  </header>
+
+  <!-- Hidden until the passcode is entered (js/gate.js) -->
+  <main class="parent-main" id="parent-main" hidden>
+    <p class="parent-note">These are clues, not scores. More time in the app isn't success, and a streak ending isn't failure. Short sessions and lots of time on the mat is the best outcome. None of this is shown to him or changes what he sees.</p>
+
+    <div class="parent-grid">
+      <section class="panel">
+        <h2>Last 8 weeks</h2>
+        <table class="data-table" id="weeks-table"></table>
+      </section>
+
+      <section class="panel">
+        <h2>Session length (last 4 weeks)</h2>
+        <div id="lengths"></div>
+        <h2>Coming back</h2>
+        <div id="returns"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Drills</h2>
+      <p class="panel-hint">"His pick" = started from the drill list, not as part of the routine. "Repeats" = started again in the same session. Drills he often stops early may be too hard or too boring.</p>
+      <table class="data-table" id="drills-table"></table>
+    </section>
+
+    <section class="panel">
+      <h2>His counts over time</h2>
+      <p class="panel-hint">Counts he chose to type in after a drill ("Add my count").</p>
+      <table class="data-table" id="counts-table"></table>
+    </section>
+
+    <section class="panel">
+      <h2>Settings</h2>
+      <form class="settings-form" id="settings-form">
+        <label>His first name <input id="set-name" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+        <button class="small" type="button" id="set-hear">Hear name</button>
+        <label>Weaker foot
+          <select id="set-foot"><option value="left">Left</option><option value="right">Right</option></select>
+        </label>
+        <label>Routine level
+          <select id="set-level"><option value="core">Core only</option><option value="mixed">Core and Challenge</option></select>
+        </label>
+        <button type="submit">Save settings</button>
+        <span class="saved-note" id="set-saved"></span>
+      </form>
+      <p class="panel-hint">His name stays on this iPad: it's never synced, backed up or put in the log. The built-in voice says it at the start and end of a routine (not heard on Silent). One-foot drills in the routine start with the weaker foot.</p>
+      <form class="settings-form" id="passcode-form">
+        <label>New passcode <input id="new-pass" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></label>
+        <label>Again <input id="new-pass2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></label>
+        <button class="small" type="submit">Change passcode</button>
+        <span class="saved-note" id="pass-saved"></span>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Backup and data</h2>
+      <p class="panel-hint">The iPad can clear a web app's data (for example if storage runs low), so save a backup now and then. The backup has the log, his counts and the settings, but not his name.</p>
+      <div class="data-buttons">
+        <button id="export">Save a backup</button>
+        <label class="file-button small-like">Restore from a backup <input type="file" id="import" accept="application/json,.json" hidden></label>
+        <button class="danger" id="clear-all">Delete all data</button>
+      </div>
+      <p class="saved-note" id="data-note"></p>
+      <p class="panel-hint" id="data-size"></p>
+    </section>
+
+    <footer class="parent-links">
+      <a href="checks.html">iPad checklist and event log</a> · <button class="link-button" id="lock">Lock</button>
+    </footer>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/drills.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/bests.js"></script>
+  <script src="js/metrics.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/gate.js"></script>
+  <script src="js/parent.js"></script>
+</body>
+</html>

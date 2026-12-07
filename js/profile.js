@@ -1,6 +1,6 @@
 /*
-  His profile: his first name and his weaker foot. Set by a parent on the
-  iPad checklist page.
+  His profile and the parent settings: his first name, his weaker foot and
+  the routine level. Set by a parent in the parent view (behind the gate).
 
   Stored on this iPad only (localStorage). It is never synced, never put in
   the event log, and never sent anywhere. It is not in the code or on GitHub.
@@ -11,13 +11,15 @@ const PROFILE_KEY = 'footwork.profile';
 function getProfile() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) { saved = null; }
-  return Object.assign({ name: '', weakerFoot: 'left' }, saved || {});
+  return Object.assign({ name: '', weakerFoot: 'left', routineLevel: 'core' }, saved || {});
 }
 
 function saveProfile(profile) {
   const clean = {
     name: String(profile.name || '').trim().slice(0, 30),
-    weakerFoot: profile.weakerFoot === 'right' ? 'right' : 'left'
+    weakerFoot: profile.weakerFoot === 'right' ? 'right' : 'left',
+    // Routine drills: 'core' = Core only, 'mixed' = Core and Challenge
+    routineLevel: profile.routineLevel === 'mixed' ? 'mixed' : 'core'
   };
   localStorage.setItem(PROFILE_KEY, JSON.stringify(clean));
   return clean;

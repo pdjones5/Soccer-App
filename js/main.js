@@ -166,7 +166,7 @@ function openIntro(drill) {
    Today's routine (preview)
    ================================================================ */
 
-function todaysRoutine() { return buildRoutine(drills, settings); }
+function todaysRoutine() { return buildRoutine(drills, settings, new Date(), getProfile().routineLevel); }
 
 function routineList() {
   const r = todaysRoutine();
@@ -235,7 +235,7 @@ function startDrill() {
 function runDrill(drill, before) {
   currentDrill = drill;
   touchSession(drill.name);
-  logEvent('drill_start', { drillId: drill.id, footMode: drill.footMode });
+  logEvent('drill_start', { drillId: drill.id, footMode: drill.footMode, inRoutine: routine ? true : undefined });
   const options = routine ? routineOptions(drill) : {};
   options.before = before;
   runner = new DrillRunner(drill, settings, drawRun, finishDrill, options);

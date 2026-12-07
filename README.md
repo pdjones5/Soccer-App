@@ -19,7 +19,11 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
 | `js/drills.js` | Loads `drills.json` and checks each drill for mistakes |
 | `js/events.js` | Event log, saved on the iPad only |
 | `js/sound.js` | Plays the coach's voice clips (and the optional whistle) |
-| `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log) |
+| `parent.html`, `js/parent.js` | Parent view: numbers, settings, backup, delete all (behind the passcode) |
+| `js/metrics.js` | Works out the parent-only numbers from the event log |
+| `js/gate.js` | The parent passcode |
+| `js/data.js` | Backup (save and restore) and delete-all |
+| `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log), also behind the passcode |
 | `js/app.js` | Shared: offline support, sound on silent, Home Screen detection |
 | `sw.js` | Service worker: keeps every file on the iPad so the app works offline |
 | `manifest.webmanifest`, `icons/` | Makes it installable (name, icon, landscape) |
@@ -124,9 +128,23 @@ turns, with a rest between drills. During the rest the coach says
 - A new drill in `drills.json` with `"level": "core"` joins the routines
   automatically.
 
+## Parent view
+
+"Parent" at the bottom of the drill list. The first time, you pick a passcode
+(4 to 8 digits). 5 wrong tries lock it for 5 minutes. If you forget it, the
+only way in is to delete all the app's data on the iPad.
+
+It shows, worked out on the iPad from the event log: sessions and time per
+week, session length against the 10 to 15 minute target, days and weeks in a
+row, coming back after breaks, and per drill: started (his pick or in the
+routine), finished, stopped early, repeats. Plus his counts over time.
+Settings: his name, weaker foot, routine level (Core only, or Core and
+Challenge), passcode. Backup: save a file (share sheet → Save to Files),
+restore from one (nothing is doubled), and delete all data.
+
 ## His name
 
-A parent types it on the checklist page (Player). It is kept on that iPad
+A parent types it in the parent view (Settings). It is kept on that iPad
 only: not in the code, not on GitHub, not in the event log, never synced.
 The recorded coach voice can't say it, so the iPad's built-in voice says it
 at the start and end of a routine. That voice is silent when the iPad is on
@@ -143,5 +161,6 @@ is in `reps`, and the foot in `footMode`.
 
 Everything stays on the iPad. The camera test shows a live preview only.
 Nothing is recorded, saved or sent. The event log holds only drill ids, times
-and counts, with no name or personal details. Syncing to a parent-only account
+and counts, with no name or personal details. The backup file has no name
+either. Only the parent view (behind the passcode) shows the numbers. Syncing to a parent-only account
 is planned for Stage 3.
