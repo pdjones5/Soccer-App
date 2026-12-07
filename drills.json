@@ -86,7 +86,7 @@
       "footMode": "right",
       "duration": { "seconds": 30 },
       "cues": [
-        "Start on 1, in the centre.",
+        "Start on 1.",
         "Dribble out to 4 and back to 1, one foot only.",
         "Small touches with the inside and outside of your foot."
       ],
@@ -100,7 +100,7 @@
       "footMode": "right",
       "duration": { "seconds": 30 },
       "cues": [
-        "Start on 1, in the centre.",
+        "Start on 1.",
         "Dribble round the arrows, 2, 3, 4, 5, 6 and back to 1, one foot only.",
         "Keep the ball close on the turns."
       ],
@@ -227,7 +227,7 @@
       "footMode": "alternating",
       "duration": { "seconds": 40 },
       "cues": [
-        "Quick alternating touches on 1, in the centre.",
+        "Stand on 1 and do quick alternating touches.",
         "When you hear a number, look up at that spot and point to it. Keep your feet going.",
         "Feel the ball, don't watch it."
       ],
@@ -327,7 +327,7 @@
       "footMode": "combined",
       "duration": { "seconds": 40 },
       "cues": [
-        "Start with the ball on 1, in the centre.",
+        "Start with the ball on 1.",
         "When you hear a number, dribble along the arrows to that spot, then back to 1.",
         "Small touches, keep it close."
       ],
@@ -342,7 +342,7 @@
       "footMode": "combined",
       "duration": { "seconds": 30 },
       "cues": [
-        "Start on 1, in the centre.",
+        "Start on 1.",
         "Dribble to 2, then 3, 4, 5, 6 and back to 1, following the arrows.",
         "When you hear reverse, turn and go the other way."
       ],
@@ -372,7 +372,7 @@
       "footMode": "combined",
       "duration": { "seconds": 40 },
       "cues": [
-        "Start on 1, in the centre.",
+        "Start on 1.",
         "Dribble out to 3 and back, then 4 and back, then 5 and back.",
         "At each number, pull the ball back with your sole to turn."
       ],
@@ -393,6 +393,63 @@
       "calls": { "everySeconds": [3, 3], "say": ["Two", "Three", "Four", "Five", "Six"] },
       "metric": "spots reached",
       "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Use only the outside of your foot"]
+    },
+    {
+      "id": "line-insides",
+      "name": "Line Insides",
+      "level": "core",
+      "footMode": "alternating",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Along the bottom line: from 1 out to 2, back through 1, out to 6, and back.",
+        "Push the ball across with the inside of each foot, left and right.",
+        "Head up between touches."
+      ],
+      "metric": "lengths",
+      "progression": ["Slow and controlled", "Faster touches", "Eyes up", "Stop the ball dead on each number"]
+    },
+    {
+      "id": "l-pulls",
+      "name": "L-Pulls",
+      "level": "core",
+      "footMode": "combined",
+      "duration": { "seconds": 40 },
+      "cues": [
+        "From 1, dribble up the middle line towards 4.",
+        "Pull the ball back with your sole to 1, then step it out along the line to 2.",
+        "Bring it back to 1 and do the same out to 6. Keep switching sides."
+      ],
+      "metric": "L-pulls",
+      "progression": ["Slow and controlled", "Faster pulls", "Eyes up", "Pull with one foot, step out with the other"]
+    },
+    {
+      "id": "v-runs",
+      "name": "V-Runs",
+      "level": "challenge",
+      "footMode": "alternating",
+      "duration": { "seconds": 40 },
+      "cues": [
+        "From 1, dribble up the diagonal to 3, then back to 1.",
+        "Then up the other diagonal to 5, and back to 1.",
+        "Alternate your feet, using the insides. Head up."
+      ],
+      "metric": "V-runs",
+      "progression": ["Slow and controlled", "Faster runs", "Eyes up", "Turn at each corner with a sole pull"]
+    },
+    {
+      "id": "all-directions",
+      "name": "All Directions",
+      "level": "challenge",
+      "footMode": "combined",
+      "duration": { "seconds": 40 },
+      "cues": [
+        "Start on 1. When you hear a number, take the straightest line to it, then back to 1.",
+        "Control the speed: stop the ball right on the number, not past it.",
+        "Head up. Listen for the next call."
+      ],
+      "calls": { "everySeconds": [3, 4], "say": ["Two", "Three", "Four", "Five", "Six"] },
+      "metric": "spots reached",
+      "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Outside of the foot back to 1"]
     }
   ]
 }
