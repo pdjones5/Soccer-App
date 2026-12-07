@@ -9,6 +9,6 @@
   Leave apiKey empty to turn sync off.
 */
 const FIREBASE_CONFIG = {
-  apiKey: '',
-  projectId: ''
+  apiKey: 'AIzaSyD-vmDeGpPWmmKvMGLLyqnhzET9SziqRFU',
+  projectId: 'soccer-training-app-b9c69'
 };
