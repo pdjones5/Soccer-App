@@ -385,3 +385,5 @@ body.gate-up { overflow: hidden; }
 button.danger { background: var(--fail); color: #fff; }
 .parent-links { color: var(--muted); font-size: 15px; }
 .parent-links a { color: var(--muted); }
+.showing { color: var(--accent); font-size: 15px; margin: 0 0 12px; }
+.panel h3 { font-size: 16px; margin: 14px 0 6px; }

@@ -55,9 +55,13 @@ function addLines(container, lines) {
 
 /* ---------- The numbers ---------- */
 
-function drawMetrics() {
+// source: { events, counts, label } — this device's data, or data synced from the iPad.
+function drawMetrics(source) {
+  if (source) shown = source;
   const now = Date.now();
-  const events = getEvents();
+  const events = shown ? shown.events : getEvents();
+  const counts = shown ? shown.counts : getCounts();
+  $('showing').textContent = 'Showing: ' + (shown ? shown.label : 'the data on this device') + '.';
   const sessions = getSessions(events);
 
   // Weeks
@@ -92,7 +96,7 @@ function drawMetrics() {
     'No drills yet.');
 
   // Counts
-  const groups = countsOverTime(getCounts());
+  const groups = countsOverTime(counts);
   fillTable($('counts-table'), ['Drill', 'Foot', 'First', 'Best', 'Latest', 'Entries'],
     groups.map((g) => {
       const metric = (drillById[g.drillId] && drillById[g.drillId].metric) || '';
@@ -103,8 +107,91 @@ function drawMetrics() {
     'No counts yet.');
 
   const bytes = appStorageKeys().reduce((sum, k) => sum + (localStorage.getItem(k) || '').length, 0);
-  $('data-size').textContent = plural(events.length, 'event') + ' saved on this iPad (' + Math.ceil(bytes / 1024) + ' KB).';
+  $('data-size').textContent = plural(getEvents().length, 'event') + ' saved on this device (' + Math.ceil(bytes / 1024) + ' KB).';
 }
+
+let shown = null;   // null = this device's own data
+
+/* ---------- Phone sync ---------- */
+
+function agoText(ts) {
+  return new Date(ts).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+function drawSync() {
+  const ready = syncConfigured();
+  $('sync-not-set-up').hidden = ready;
+  $('sync-ready').hidden = !ready;
+  if (!ready) return;
+  const state = getSyncState();
+  const waiting = unsentCount();
+  $('sync-status').textContent = !state.on ? 'Sync is off on this device.'
+    : 'Sync is on. ' + (state.lastSentAt ? 'Last sent ' + agoText(state.lastSentAt) + '. ' : 'Nothing sent yet. ') +
+      (waiting ? waiting + ' waiting to send.' : 'Everything is sent.') +
+      (state.lastError && (!state.lastSentAt || state.lastErrorAt > state.lastSentAt) ? ' Last try failed: ' + state.lastError : '');
+  $('sync-on').hidden = state.on;
+  $('sync-now').hidden = !state.on;
+  $('sync-off').hidden = !state.on;
+  const signedIn = parentSignedIn();
+  $('signin-form').hidden = signedIn;
+  $('signed-in').hidden = !signedIn;
+  if (signedIn) $('signed-in-as').textContent = 'Signed in as ' + parentEmail() + '.';
+}
+
+function syncNote(text) { $('sync-note').textContent = text; }
+
+async function sendNow() {
+  syncNote('Sending…');
+  try {
+    const sent = await syncNow();
+    syncNote('Sent ' + plural(sent.events, 'event') + ' and ' + plural(sent.counts, 'count') + '.');
+  } catch (e) {
+    syncNote('Could not send (' + e.message + '). It will try again next time the app opens.');
+  }
+  drawSync();
+}
+
+async function showSynced() {
+  syncNote('Loading…');
+  try {
+    const data = await loadSyncedData();
+    drawMetrics({ events: data.events, counts: data.counts, label: 'data synced from the iPad, loaded ' + agoText(Date.now()) });
+    syncNote('Loaded ' + plural(data.events.length, 'event') + '.');
+    window.scrollTo(0, 0);
+  } catch (e) {
+    syncNote('Could not load (' + e.message + ').');
+  }
+}
+
+$('sync-on').addEventListener('click', () => { saveSyncState({ on: true }); sendNow(); });
+$('sync-now').addEventListener('click', sendNow);
+$('sync-off').addEventListener('click', () => { saveSyncState({ on: false }); syncNote('Sync turned off. Nothing more will be sent from this device.'); drawSync(); });
+$('signin-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  syncNote('Signing in…');
+  try {
+    await parentSignIn($('signin-email').value.trim(), $('signin-password').value);
+    $('signin-password').value = '';
+    drawSync();
+    await showSynced();
+  } catch (err) {
+    syncNote('Could not sign in (' + err.message + ').');
+  }
+});
+$('show-synced').addEventListener('click', showSynced);
+$('show-local').addEventListener('click', () => { shown = null; drawMetrics(); syncNote(''); });
+$('sign-out').addEventListener('click', () => { parentSignOut(); shown = null; drawMetrics(); drawSync(); syncNote('Signed out.'); });
+$('delete-synced').addEventListener('click', async () => {
+  if (!confirm('Delete everything the iPad has sent to your Firebase account? The data on the iPad itself stays.')) return;
+  syncNote('Deleting…');
+  try {
+    const n = await deleteSyncedData();
+    if (shown) await showSynced();
+    syncNote('Deleted ' + plural(n, 'item') + ' from your Firebase account.');
+  } catch (e) {
+    syncNote('Could not delete (' + e.message + ').');
+  }
+});
 
 /* ---------- Settings ---------- */
 
@@ -190,4 +277,6 @@ parentGate(async () => {
   } catch (e) { /* names fall back to ids */ }
   drawSettings();
   drawMetrics();
+  drawSync();
+  if (syncConfigured() && parentSignedIn()) showSynced();   // on the phone: show the synced data straight away
 });

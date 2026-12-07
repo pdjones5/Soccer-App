@@ -14,7 +14,7 @@
   whenever there's internet. So after you edit drills.json and push, the
   change shows up the next time the app is opened. No version bump needed.
 */
-const VERSION = 'stage3-2';
+const VERSION = 'stage3-3';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [
@@ -36,6 +36,8 @@ const ASSETS = [
   'js/data.js',
   'js/gate.js',
   'js/parent.js',
+  'js/firebase-config.js',
+  'js/sync.js',
   'js/runner.js',
   'js/main.js',
   'drills.json',

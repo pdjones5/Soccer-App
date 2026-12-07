@@ -23,6 +23,7 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
 | `js/metrics.js` | Works out the parent-only numbers from the event log |
 | `js/gate.js` | The parent passcode |
 | `js/data.js` | Backup (save and restore) and delete-all |
+| `js/sync.js`, `js/firebase-config.js`, `firebase/firestore.rules` | Phone sync through Firebase (see below) |
 | `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log), also behind the passcode |
 | `js/app.js` | Shared: offline support, sound on silent, Home Screen detection |
 | `sw.js` | Service worker: keeps every file on the iPad so the app works offline |
@@ -141,6 +142,36 @@ routine), finished, stopped early, repeats. Plus his counts over time.
 Settings: his name, weaker foot, routine level (Core only, or Core and
 Challenge), passcode. Backup: save a file (share sheet → Save to Files),
 restore from one (nothing is doubled), and delete all data.
+
+## Phone sync (Firebase)
+
+So you can see the parent view on your phone. The iPad sends its event log
+and his counts (never his name, video, images or audio) to a free Firebase
+project that only your parent account can read. The iPad can add data but
+can't read it back. No Firebase code library is used: `js/sync.js` talks to
+Firebase's web API directly.
+
+Setup (once):
+
+1. https://console.firebase.google.com → Add project. Turn **off** Google
+   Analytics.
+2. Build → Authentication → Get started → Sign-in method: turn on
+   **Email/Password** and **Anonymous**.
+3. Authentication → Users → Add user: your email and a password. Copy the
+   **User UID**.
+4. Build → Firestore Database → Create database → production mode.
+5. Firestore Database → Rules: paste `firebase/firestore.rules`, replace
+   `PARENT_UID` with your User UID, Publish.
+6. Project settings (gear) → General → Your apps → Web (`</>`) → register
+   (no hosting). Copy `apiKey` and `projectId` into `js/firebase-config.js`
+   and push. These two values are not secret; the rules protect the data.
+7. On the iPad: Parent → Phone sync → Turn on sync for this iPad.
+8. On your phone: open the app's address, Parent, set a passcode for the
+   phone, then sign in with the email and password from step 3.
+
+The iPad sends after "Done for today" and whenever the app opens (if it's
+offline, it sends next time). "Delete all synced data" on the phone deletes
+everything in Firebase; the iPad's own data stays.
 
 ## His name
 

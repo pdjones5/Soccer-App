@@ -1,0 +1,60 @@
+rules_version = '2';
+
+// Security rules for phone sync. Paste these into Firebase:
+// Firestore Database → Rules → Publish.
+// Replace PARENT_UID with your User UID (Authentication → Users).
+//
+// - The iPad (signed in as an anonymous device) can only ADD events and
+//   counts, in the exact shape the app uses. It can't read anything.
+// - Only the parent account can read or delete.
+// - Nothing else is stored, so there is nowhere for a name to go.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isParent() {
+      return request.auth != null && request.auth.uid == 'PARENT_UID';
+    }
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validEvent(id) {
+      let d = request.resource.data;
+      return d.keys().hasAll(['id', 'ts', 'type'])
+        && d.keys().hasOnly(['id', 'ts', 'type', 'drillId', 'durationMs', 'reps', 'footMode', 'inRoutine'])
+        && d.id == id
+        && d.ts is int
+        && d.type in ['session_start', 'drill_start', 'drill_complete', 'drill_abandon', 'session_end', 'personal_best']
+        && (!('drillId' in d) || (d.drillId is string && d.drillId.size() <= 60))
+        && (!('durationMs' in d) || d.durationMs is number)
+        && (!('reps' in d) || d.reps is number)
+        && (!('footMode' in d) || d.footMode in ['right', 'left', 'alternating', 'combined'])
+        && (!('inRoutine' in d) || d.inRoutine is bool);
+    }
+
+    function validCount() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['ts', 'drillId', 'side', 'count'])
+        && d.keys().hasAll(['ts', 'drillId', 'side', 'count'])
+        && d.ts is int
+        && d.drillId is string && d.drillId.size() <= 60
+        && d.side in ['right', 'left', 'both']
+        && d.count is number;
+    }
+
+    match /events/{id} {
+      allow read, delete: if isParent();
+      allow create: if signedIn() && validEvent(id);
+      // Sending the same event again is allowed, but only unchanged.
+      allow update: if signedIn() && request.resource.data == resource.data;
+    }
+
+    match /counts/{id} {
+      allow read, delete: if isParent();
+      allow create: if signedIn() && validCount();
+      allow update: if signedIn() && request.resource.data == resource.data;
+    }
+  }
+}

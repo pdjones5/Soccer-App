@@ -87,6 +87,7 @@ function importBackup(text) {
   localStorage.setItem(COUNTS_KEY, JSON.stringify(counts));
 
   if (data.settings) saveProfile(Object.assign(getProfile(), data.settings));
+  if (typeof resendEverything === 'function') resendEverything();   // the lists were re-sorted
   return { newEvents, newCounts };
 }
 

@@ -505,6 +505,7 @@ function finishSession() {
     rememberError('Done for today: ' + e.message);
   }
   show('view-end');   // always reach the end screen, even if something above failed
+  syncNow().catch(() => {});   // send the session to the parent's account (if sync is on); quietly retried later if offline
 }
 
 /* ================================================================
@@ -593,6 +594,7 @@ async function startApp() {
   if (drills.length) $('routine-meta').textContent = 'About ' + routineMinutes(routineList(), settings) + ' min · one foot and both feet';
   showVersion();
   if (!restoreDrill()) show('view-list');
+  syncNow().catch(() => {});   // anything not sent yet (if sync is on)
 }
 
 startApp();

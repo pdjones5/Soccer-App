@@ -25,6 +25,8 @@
   <main class="parent-main" id="parent-main" hidden>
     <p class="parent-note">These are clues, not scores. More time in the app isn't success, and a streak ending isn't failure. Short sessions and lots of time on the mat is the best outcome. None of this is shown to him or changes what he sees.</p>
 
+    <p class="showing" id="showing"></p>
+
     <div class="parent-grid">
       <section class="panel">
         <h2>Last 8 weeks</h2>
@@ -74,6 +76,38 @@
       </form>
     </section>
 
+    <section class="panel" id="sync-panel">
+      <h2>Phone sync</h2>
+      <p class="panel-hint" id="sync-not-set-up" hidden>Phone sync isn't set up yet. It needs a free Firebase project: see "Phone sync" in the README.</p>
+      <div id="sync-ready" hidden>
+        <h3>This iPad</h3>
+        <p class="panel-hint">Sends the event log and his counts (never his name, video, images or audio) to your private Firebase account, after "Done for today" and when the app opens. The iPad can add data but can't read it back.</p>
+        <p id="sync-status"></p>
+        <div class="data-buttons">
+          <button id="sync-on">Turn on sync for this iPad</button>
+          <button class="small" id="sync-now" hidden>Send now</button>
+          <button class="small" id="sync-off" hidden>Turn off</button>
+        </div>
+        <h3>See it on your phone</h3>
+        <p class="panel-hint">On your phone, open the app's address in Safari, tap Parent, and sign in with your Firebase parent email and password.</p>
+        <form class="settings-form" id="signin-form">
+          <label>Email <input id="signin-email" type="email" autocomplete="username"></label>
+          <label>Password <input id="signin-password" type="password" autocomplete="current-password"></label>
+          <button type="submit">Sign in</button>
+        </form>
+        <div id="signed-in" hidden>
+          <p id="signed-in-as"></p>
+          <div class="data-buttons">
+            <button id="show-synced">Show synced data</button>
+            <button class="small" id="show-local">Show this device's data</button>
+            <button class="small" id="sign-out">Sign out</button>
+            <button class="danger" id="delete-synced">Delete all synced data</button>
+          </div>
+        </div>
+        <p class="saved-note" id="sync-note"></p>
+      </div>
+    </section>
+
     <section class="panel">
       <h2>Backup and data</h2>
       <p class="panel-hint">The iPad can clear a web app's data (for example if storage runs low), so save a backup now and then. The backup has the log, his counts and the settings, but not his name.</p>
@@ -98,6 +132,8 @@
   <script src="js/profile.js"></script>
   <script src="js/bests.js"></script>
   <script src="js/metrics.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/sync.js"></script>
   <script src="js/data.js"></script>
   <script src="js/gate.js"></script>
   <script src="js/parent.js"></script>
