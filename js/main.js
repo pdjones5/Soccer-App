@@ -73,7 +73,7 @@ function endSession(atTime) {
   const session = getSession();
   if (!session) return null;
   const end = atTime || Date.now();
-  logEvent('session_end', { durationMs: end - session.startedAt }, end);
+  logEvent('session_end', { durationMs: Math.max(0, end - session.startedAt) }, Math.max(end, session.startedAt));
   localStorage.removeItem(SESSION_KEY);
   return session;
 }
@@ -159,6 +159,8 @@ function openIntro(drill) {
     li.textContent = cue;
     list.appendChild(li);
   });
+  $('intro-diagram').replaceChildren(matDiagram(drill));
+  $('intro-diagram-caption').textContent = diagramCaption(drill);
   show('view-intro');
 }
 
@@ -324,7 +326,7 @@ function saveProgress(force) {
   const snap = runner.snapshot();
   snap.savedAt = now;
   snap.routine = routine;
-  localStorage.setItem(ACTIVE_KEY, JSON.stringify(snap));
+  try { localStorage.setItem(ACTIVE_KEY, JSON.stringify(snap)); } catch (e) { /* storage full: carry on without saving */ }
   touchSession();
 }
 
@@ -366,7 +368,8 @@ function nextRoutineDrill() {
   return false;
 }
 
-function abandonDrill() {
+// ts: when it stopped (default now).
+function abandonDrill(ts) {
   runner.stop();
   localStorage.removeItem(ACTIVE_KEY);
   logEvent('drill_abandon', {
@@ -374,8 +377,8 @@ function abandonDrill() {
     footMode: currentDrill.footMode,
     durationMs: Math.round(runner.activeMs),
     reps: runner.totalReps() || undefined
-  });
-  touchSession();
+  }, ts);
+  if (!ts) touchSession();
   runner = null;
 }
 
@@ -512,15 +515,40 @@ function finishSession() {
    Leaving and coming back
    ================================================================ */
 
+let hiddenAt = null;
+
 document.addEventListener('visibilitychange', () => {
-  if (!runner) return;
   if (document.visibilityState === 'hidden') {
-    runner.pause();          // he taps Resume when he's back and ready
-    saveProgress(true);
-  } else if (!runner.finished) {
-    keepScreenOn();          // iPadOS drops this while the app is hidden
+    hiddenAt = Date.now();
+    if (runner) {
+      runner.pause();        // he taps Resume when he's back and ready
+      saveProgress(true);
+    }
+    return;
   }
+  const awayMs = hiddenAt ? Date.now() - hiddenAt : 0;
+  const leftAt = hiddenAt;
+  hiddenAt = null;
+  if (awayMs > SESSION_TIMEOUT_MS) { cameBackLater(leftAt); return; }
+  if (runner && !runner.finished) keepScreenOn();   // iPadOS drops this while the app is hidden
 });
+
+// Back after more than 30 minutes with the app still open: that drill and
+// session are over. Close them as of when he left, and start fresh at the list.
+function cameBackLater(leftAt) {
+  try {
+    if (runner) {
+      abandonDrill(leftAt);
+      routine = null;
+      letScreenSleep();
+    }
+    closeStaleSession();
+  } catch (e) {
+    rememberError('Coming back later: ' + e.message);
+  }
+  show('view-list');
+  syncNow().catch(() => {});
+}
 
 // If iPadOS restarted the app mid-drill, reopen that drill, paused.
 function restoreDrill() {

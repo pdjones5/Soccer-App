@@ -59,6 +59,7 @@ function startClip(item) {
     clearTimeout(item.timer);
     player.onended = null;
     player.onplaying = null;
+    player.onpause = null;
     if (clipNow === playing) clipNow = null;
     if (error) item.reject(error); else item.resolve();
     playNextClip();
@@ -66,6 +67,8 @@ function startClip(item) {
   item.finish = finish;
   item.timer = setTimeout(() => finish(), 20000);   // safety net
   player.onended = () => finish();
+  // Something else took the sound (Siri, a call): move on, don't wait.
+  player.onpause = () => { if (!player.ended) finish(); };
   const askedAt = performance.now();
   player.onplaying = () => noteVoiceDelay(performance.now() - askedAt);
   player.muted = false;

@@ -12,6 +12,7 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
 | --- | --- |
 | `drills.json` | **All the drills.** Edit this to add or change drills (see below) |
 | `index.html`, `js/main.js` | The app: drill list → intro → drill → wrap-up → session done |
+| `js/diagram.js` | Draws the mat picture on a drill's intro |
 | `js/runner.js` | Runs one drill: (rest), get ready, sets, switch feet, rep counts, calls |
 | `js/routine.js` | Today's routine: picks the drills for the day |
 | `js/bests.js` | Counts he types in himself, and his best for each drill |
@@ -142,6 +143,20 @@ routine), finished, stopped early, repeats. Plus his counts over time.
 Settings: his name, weaker foot, routine level (Core only, or Core and
 Challenge), passcode. Backup: save a file (share sheet → Save to Files),
 restore from one (nothing is doubled), and delete all data.
+
+## Drill diagrams
+
+Each drill's intro shows a small picture of the mat. Add `"diagram"` to a
+drill in `drills.json` to draw its path:
+
+- `{ "routes": [[1, 4, 1]] }`: arrows from spot to spot (1 → 4 → 1).
+  Several routes are allowed: `[[1, 3, 1], [1, 5, 1]]`.
+- `{ "routes": [[1, 2], [1, 3]], "dashed": true }`: dashed lines, for
+  "go when that number is called".
+- No `"diagram"`: the picture shows the ball on 1 ("on the spot").
+
+Spots: 1 bottom middle, 2 bottom-left, 3 top-left, 4 top-middle,
+5 top-right, 6 bottom-right.
 
 ## Phone sync (Firebase)
 

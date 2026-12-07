@@ -37,6 +37,13 @@ function checkDrill(d) {
     if (!Array.isArray(list) || list.length === 0 || !list.every(isText)) problems.push('"calls" needs a "say" or "show" list');
     if (c && c.firstAfterSeconds !== undefined && !(c.firstAfterSeconds >= 0)) problems.push('"calls.firstAfterSeconds" must be a number');
   }
+  if (d.diagram !== undefined) {
+    const routes = d.diagram && d.diagram.routes;
+    const isSpot = (n) => Number.isInteger(n) && n >= 1 && n <= 6;
+    if (!Array.isArray(routes) || !routes.every((r) => Array.isArray(r) && r.length >= 2 && r.every(isSpot))) {
+      problems.push('"diagram.routes" must be lists of spot numbers 1 to 6, like [[1, 4, 1]]');
+    }
+  }
   return problems;
 }
 

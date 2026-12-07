@@ -40,7 +40,7 @@
         <label class="toggle-row"><input type="checkbox" id="routine-warmup" checked> <span id="routine-warmup-name">Warm-up</span></label>
         <ol class="routine-list" id="routine-list"></ol>
         <p class="safety" id="routine-note"></p>
-        <p class="safety">Clear the space around the mat. Stop if anything hurts.</p>
+        <p class="safety">Clear the space around the mat, with the iPad stand well away from your feet. Stop if anything hurts.</p>
       </div>
       <button class="start-button" id="routine-start">Start</button>
     </div>
@@ -54,9 +54,15 @@
         <p class="tags" id="intro-tags"></p>
         <h1 id="intro-name"></h1>
         <ul class="cues" id="intro-cues"></ul>
-        <p class="safety">Clear the space around the mat. Stop if anything hurts.</p>
+        <p class="safety">Clear the space around the mat, with the iPad stand well away from your feet. Stop if anything hurts.</p>
       </div>
-      <button class="start-button" id="intro-start">Start</button>
+      <div class="intro-side">
+        <figure class="diagram-box">
+          <div id="intro-diagram"></div>
+          <figcaption id="intro-diagram-caption"></figcaption>
+        </figure>
+        <button class="start-button" id="intro-start">Start</button>
+      </div>
     </div>
   </section>
 
@@ -134,6 +140,7 @@
   <script src="js/bests.js"></script>
   <script src="js/firebase-config.js"></script>
   <script src="js/sync.js"></script>
+  <script src="js/diagram.js"></script>
   <script src="js/runner.js"></script>
   <script src="js/main.js"></script>
 </body>

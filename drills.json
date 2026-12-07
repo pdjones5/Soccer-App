@@ -47,6 +47,7 @@
         "Follow it from one side of the mat to the other and back.",
         "Keep the ball close."
       ],
+      "diagram": { "routes": [[2, 1, 6], [6, 1, 2]] },
       "metric": "touches",
       "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up between taps", "Change direction on a call"]
     },
@@ -90,6 +91,7 @@
         "Dribble out to 4 and back to 1, one foot only.",
         "Small touches with the inside and outside of your foot."
       ],
+      "diagram": { "routes": [[1, 4, 1]] },
       "metric": "runs",
       "progression": ["Slow and controlled", "Faster runs", "Eyes up", "Out to 3, 4 and 5 in turn"]
     },
@@ -104,6 +106,7 @@
         "Dribble round the arrows, 2, 3, 4, 5, 6 and back to 1, one foot only.",
         "Keep the ball close on the turns."
       ],
+      "diagram": { "routes": [[1, 2, 3, 4, 5, 6, 1]] },
       "metric": "laps",
       "progression": ["Slow and controlled", "Faster laps", "Eyes up", "Outside of the foot only"]
     },
@@ -203,6 +206,7 @@
         "Follow the ball, don't chase it.",
         "Keep it close."
       ],
+      "diagram": { "routes": [[1, 2, 3, 4, 5, 6, 1]] },
       "metric": "touches",
       "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up", "Change direction on a call"]
     },
@@ -232,6 +236,7 @@
         "Feel the ball, don't watch it."
       ],
       "calls": { "everySeconds": [3, 4], "say": ["Two", "Three", "Four", "Five", "Six"] },
+      "diagram": { "routes": [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6]], "dashed": true },
       "metric": "touches",
       "progression": ["Slow touches", "Faster touches", "Faster calls", "Call it before it changes"]
     },
@@ -332,6 +337,7 @@
         "Small touches, keep it close."
       ],
       "calls": { "everySeconds": [3, 3], "say": ["Two", "Three", "Four", "Five", "Six"] },
+      "diagram": { "routes": [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6]], "dashed": true },
       "metric": "spots reached",
       "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Use only the outside of your foot"]
     },
@@ -347,6 +353,7 @@
         "When you hear reverse, turn and go the other way."
       ],
       "calls": { "everySeconds": [4, 7], "firstAfterSeconds": 5, "say": ["Reverse"] },
+      "diagram": { "routes": [[1, 2, 3, 4, 5, 6, 1]] },
       "metric": "laps",
       "progression": ["Slow and controlled", "Faster laps", "Eyes up", "Go the other way round"]
     },
@@ -362,6 +369,7 @@
         "Then set off again straight away."
       ],
       "calls": { "everySeconds": [3, 5], "firstAfterSeconds": 3, "say": ["Stop"] },
+      "diagram": { "routes": [[1, 2, 3, 4, 5, 6, 1]] },
       "metric": "laps",
       "progression": ["Slow and controlled", "Faster laps", "Eyes up", "Change direction after each stop"]
     },
@@ -376,6 +384,7 @@
         "Dribble out to 3 and back, then 4 and back, then 5 and back.",
         "At each number, pull the ball back with your sole to turn."
       ],
+      "diagram": { "routes": [[1, 3, 1], [1, 4, 1], [1, 5, 1]] },
       "metric": "spoke runs",
       "progression": ["Slow and controlled", "Faster runs", "Eyes up", "A different turn each time"]
     },
@@ -391,6 +400,7 @@
         "One foot, then the other. You'll hear which."
       ],
       "calls": { "everySeconds": [3, 3], "say": ["Two", "Three", "Four", "Five", "Six"] },
+      "diagram": { "routes": [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6]], "dashed": true },
       "metric": "spots reached",
       "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Use only the outside of your foot"]
     },
@@ -405,6 +415,7 @@
         "Push the ball across with the inside of each foot, left and right.",
         "Head up between touches."
       ],
+      "diagram": { "routes": [[1, 2, 1, 6, 1]] },
       "metric": "lengths",
       "progression": ["Slow and controlled", "Faster touches", "Eyes up", "Stop the ball dead on each number"]
     },
@@ -419,6 +430,7 @@
         "Pull the ball back with your sole to 1, then step it out along the line to 2.",
         "Bring it back to 1 and do the same out to 6. Keep switching sides."
       ],
+      "diagram": { "routes": [[1, 4, 1, 2, 1], [1, 6]] },
       "metric": "L-pulls",
       "progression": ["Slow and controlled", "Faster pulls", "Eyes up", "Pull with one foot, step out with the other"]
     },
@@ -433,6 +445,7 @@
         "Then up the other diagonal to 5, and back to 1.",
         "Alternate your feet, using the insides. Head up."
       ],
+      "diagram": { "routes": [[1, 3, 1, 5, 1]] },
       "metric": "V-runs",
       "progression": ["Slow and controlled", "Faster runs", "Eyes up", "Turn at each corner with a sole pull"]
     },
@@ -448,6 +461,7 @@
         "Head up. Listen for the next call."
       ],
       "calls": { "everySeconds": [3, 4], "say": ["Two", "Three", "Four", "Five", "Six"] },
+      "diagram": { "routes": [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6]], "dashed": true },
       "metric": "spots reached",
       "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Outside of the foot back to 1"]
     }
