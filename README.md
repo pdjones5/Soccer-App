@@ -113,8 +113,8 @@ app keep separate data and behave slightly differently.
 
 ## Today's routine
 
-The big button at the top of the drill list. About 10 minutes: an optional
-warm-up, then 3 one-foot drills and 3 both-feet drills (Core only), taking
+The big button at the top of the drill list. About 12 minutes: an optional
+warm-up, then 4 one-foot drills and 4 both-feet drills (Core only), taking
 turns, with a rest between drills. During the rest the coach says
 "Rest. Next up." and reads out the next drill.
 

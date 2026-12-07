@@ -80,6 +80,34 @@
       "progression": ["Slow and controlled", "Fast, steady tempo", "Eyes up", "Change direction on a call"]
     },
     {
+      "id": "one-foot-out-and-back",
+      "name": "One-Foot Out and Back",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Start on 1, in the centre.",
+        "Dribble out to 4 and back to 1, one foot only.",
+        "Small touches with the inside and outside of your foot."
+      ],
+      "metric": "runs",
+      "progression": ["Slow and controlled", "Faster runs", "Eyes up", "Out to 3, 4 and 5 in turn"]
+    },
+    {
+      "id": "one-foot-lap",
+      "name": "One-Foot Lap",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Start on 1, in the centre.",
+        "Dribble round the arrows, 2, 3, 4, 5, 6 and back to 1, one foot only.",
+        "Keep the ball close on the turns."
+      ],
+      "metric": "laps",
+      "progression": ["Slow and controlled", "Faster laps", "Eyes up", "Outside of the foot only"]
+    },
+    {
       "id": "l-drag",
       "name": "L-Drag",
       "level": "challenge",
@@ -199,11 +227,11 @@
       "footMode": "alternating",
       "duration": { "seconds": 40 },
       "cues": [
-        "Quick alternating touches with your eyes up, not on the ball.",
-        "Repeat each call out loud.",
+        "Quick alternating touches on 1, in the centre.",
+        "When you hear a number, look up at that spot and point to it. Keep your feet going.",
         "Feel the ball, don't watch it."
       ],
-      "calls": { "everySeconds": [3, 5], "say": ["Three", "Seven", "Five", "Nine", "Two", "Red", "Blue", "Green", "Yellow"] },
+      "calls": { "everySeconds": [3, 4], "say": ["Two", "Three", "Four", "Five", "Six"] },
       "metric": "touches",
       "progression": ["Slow touches", "Faster touches", "Faster calls", "Call it before it changes"]
     },
@@ -321,6 +349,21 @@
       "calls": { "everySeconds": [4, 7], "firstAfterSeconds": 5, "say": ["Reverse"] },
       "metric": "laps",
       "progression": ["Slow and controlled", "Faster laps", "Eyes up", "Go the other way round"]
+    },
+    {
+      "id": "stop-and-go-laps",
+      "name": "Stop and Go Laps",
+      "level": "core",
+      "footMode": "combined",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Dribble round the arrows from 1, using both feet.",
+        "When you hear stop, stop the ball dead with your sole.",
+        "Then set off again straight away."
+      ],
+      "calls": { "everySeconds": [3, 5], "firstAfterSeconds": 3, "say": ["Stop"] },
+      "metric": "laps",
+      "progression": ["Slow and controlled", "Faster laps", "Eyes up", "Change direction after each stop"]
     },
     {
       "id": "spoke-runs",

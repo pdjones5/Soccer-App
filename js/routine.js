@@ -1,6 +1,6 @@
 /*
-  Today's routine: an optional warm-up, then 3 one-foot drills and
-  3 both-feet drills, taking turns, with a short rest between drills.
+  Today's routine: an optional warm-up, then 4 one-foot drills and
+  4 both-feet drills, taking turns, with a short rest between drills.
 
   - Core drills only.
   - A different mix each day. The day's date picks the mix, so the routine
@@ -9,8 +9,8 @@
   - One-foot drills start with his weaker foot (set on the checklist page).
 */
 
-const ROUTINE_ONE_FOOT = 3;
-const ROUTINE_BOTH_FEET = 3;
+const ROUTINE_ONE_FOOT = 4;
+const ROUTINE_BOTH_FEET = 4;
 const BRIEFING_SECONDS = 10;   // rough time the coach takes to read out a drill
 
 // Simple repeatable random numbers from a seed (the date).
