@@ -162,6 +162,11 @@ function openIntro(drill) {
   const picture = matDiagram(drill);
   $('intro-diagram').replaceChildren(picture);
   $('intro-diagram-caption').textContent = diagramCaption(drill);
+  $('intro-diagram-steps').replaceChildren(...diagramSteps(drill).map((text) => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    return li;
+  }));
   $('intro-replay').hidden = !picture.replay;
   $('intro-replay').onclick = picture.replay;
   show('view-intro');

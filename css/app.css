@@ -397,3 +397,5 @@ button.danger { background: var(--fail); color: #fff; }
 .move-diagram { width: auto; height: min(260px, 34vh); max-width: min(360px, 34vw); }
 .diagram-box figcaption { max-width: min(360px, 34vw); margin-left: auto; margin-right: auto; }
 .diagram-box .link-button { font-size: 15px; min-height: 36px; }
+.diagram-steps { text-align: left; font-size: 17px; margin: 8px auto 2px; padding-left: 24px; max-width: min(360px, 34vw); }
+.diagram-steps:empty { display: none; }

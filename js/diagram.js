@@ -16,6 +16,10 @@
      Points the ball moves through, in ball-widths: x right (+) / left (-),
      y back towards him (+) / forward (-). Steps are numbered. One-foot
      drills show the right foot; on the left foot it's the mirror image.
+       "diagram": { "move": [...], "steps": ["Sole: pull it back", "Inside: push it across"] }
+     "steps" says what each numbered step is; shown under the picture.
+       "diagram": { "move": [...], "feetAt": 0.5 }
+     Where his feet are (y, in ball-widths). Default: just behind the ball's path.
        "diagram": { "move": [...], "curve": true }
      A smooth curve through the points (circles, figure eights), with
      arrows but no step numbers.
@@ -157,32 +161,36 @@ function drawMat(drill) {
 
 const MOVE_SCALE = 70;   // pixels per ball-width
 
-function drawFoot(svg, x, y, side, working) {
+// onBall: the foot is on top of the ball (see-through, label below the ball).
+function drawFoot(svg, x, y, side, working, onBall) {
   const colour = side === 'right' ? '#5aa9e6' : '#f5a04a';
   const g = svgEl('g', { transform: 'translate(' + x + ',' + y + ')' }, svg);
-  svgEl('ellipse', { cx: 0, cy: 0, rx: 13, ry: 26, fill: working ? colour : 'none', stroke: colour, 'stroke-width': 3, opacity: working ? 0.9 : 0.7 }, g);
-  const t = svgEl('text', { x: 0, y: 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: working ? '#08140d' : colour }, g);
+  svgEl('ellipse', { cx: 0, cy: 0, rx: 13, ry: 26, fill: working ? colour : 'none', stroke: colour, 'stroke-width': 3, opacity: onBall ? 0.55 : working ? 0.9 : 0.7 }, g);
+  const t = svgEl('text', { x: 0, y: onBall ? 22 : 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 800, fill: working ? '#08140d' : colour }, g);
   t.textContent = side === 'right' ? 'R' : 'L';
 }
 
 function drawMove(drill) {
-  const pts = drill.diagram.move.map(([x, y]) => [x * MOVE_SCALE, y * MOVE_SCALE]);
-  const feetY = Math.max(...pts.map((p) => p[1])) + 72;
+  const g = drill.diagram;
+  const pts = g.move.map(([x, y]) => [x * MOVE_SCALE, y * MOVE_SCALE]);
+  const feetY = g.feetAt !== undefined ? g.feetAt * MOVE_SCALE : Math.max(...pts.map((p) => p[1])) + 72;
   const feet = [[-30, feetY], [30, feetY]];
   const xs = pts.map((p) => p[0]).concat([-60, 60]);
-  const ys = pts.map((p) => p[1]).concat([feetY + 30]);
+  const ys = pts.map((p) => p[1]).concat([feetY + 30, feetY - 30]);
   const pad = 26;
   const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad;
-  const minY = Math.min(...ys) - pad - 8, maxY = Math.max(...ys) + 4;
+  const minY = Math.min(...ys) - pad - 8, maxY = Math.max(...ys) + 22;
   const svg = svgEl('svg', { viewBox: [minX, minY, maxX - minX, maxY - minY].join(' '), class: 'mat-diagram move-diagram', role: 'img' });
   svgEl('rect', { x: minX, y: minY, width: maxX - minX, height: maxY - minY, rx: 10, fill: '#2f7a3d' }, svg);
   const markerId = 'arrow' + (++markerCount);
   arrowMarker(svg, markerId, PATH_COLOUR);
 
-  // His feet: the working foot filled in (right, for one-foot drills).
+  // His feet. One-foot drills: the left foot stands, and the right foot is
+  // drawn on the ball, because it's the one moving it.
   const oneFoot = isOneFoot(drill);
   drawFoot(svg, feet[0][0], feet[0][1], 'left', !oneFoot);
-  drawFoot(svg, feet[1][0], feet[1][1], 'right', true);
+  if (oneFoot) drawFoot(svg, pts[0][0], pts[0][1] + 12, 'right', true, true);
+  else drawFoot(svg, feet[1][0], feet[1][1], 'right', true);
 
   // Where the ball starts.
   svgEl('circle', { cx: pts[0][0], cy: pts[0][1], r: 13, fill: 'none', stroke: '#ffffff', 'stroke-width': 2, 'stroke-dasharray': '4 3' }, svg);
@@ -218,6 +226,11 @@ function drawMove(drill) {
 
 /* ---------- What the intro screen uses ---------- */
 
+// The numbered steps, in words (from "steps" in the diagram), or [].
+function diagramSteps(drill) {
+  return (drill.diagram && drill.diagram.steps) || [];
+}
+
 // Returns an <svg>. svg.replay() plays the animation (null if none).
 function matDiagram(drill) {
   const svg = drill.diagram && drill.diagram.move ? drawMove(drill) : drawMat(drill);
@@ -231,8 +244,8 @@ function diagramCaption(drill) {
   if (d && d.caption) return d.caption;
   if (!d) return 'On the spot, with the ball on 1.';
   if (d.move) {
-    return 'Close up, from above. You face up the picture.' + (d.curve ? ' Follow the arrows.' : ' Follow the steps.') +
-      (isOneFoot(drill) ? ' Right foot shown: mirror it for the left.' : '');
+    return 'Close up, from above. You face up the picture.' +
+      (isOneFoot(drill) ? ' Right foot on the ball, left foot standing. Mirror it for the left foot.' : '');
   }
   if (d.dashed) return 'When a number is called: 1 → that number → back to 1.';
   return 'In order: ' + d.routes.map((r) => r.join(' → ')).join(', then ') + '.';

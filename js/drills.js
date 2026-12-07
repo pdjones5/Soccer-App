@@ -43,6 +43,7 @@ function checkDrill(d) {
     const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === 'number' && Math.abs(v) <= 4);
     if (g.move !== undefined) {
       if (!Array.isArray(g.move) || g.move.length < 2 || !g.move.every(isPoint)) problems.push('"diagram.move" must be a list of [x, y] points, like [[0, 0], [0, 1]]');
+      if (g.steps !== undefined && (!Array.isArray(g.steps) || !g.steps.every(isText))) problems.push('"diagram.steps" must be a list of text');
     } else if (!Array.isArray(g.routes) || !g.routes.every((r) => Array.isArray(r) && r.length >= 2 && r.every(isSpot))) {
       problems.push('"diagram.routes" must be lists of spot numbers 1 to 6, like [[1, 4, 1]]');
     }
