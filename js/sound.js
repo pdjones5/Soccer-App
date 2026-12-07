@@ -13,9 +13,13 @@
 const MISSING_CLIPS_KEY = 'footwork.missingClips';
 let clipFiles = {};        // line -> file name, from clips.json
 const clipUrls = {};       // line -> ready-to-play copy in memory
-const clipPlayer = new Audio();
+// Three players take turns. A new line always starts on a player that isn't
+// busy; stopping one player and starting a new clip on the same player at the
+// same moment can make iOS drop the new clip.
+const clipPlayers = [new Audio(), new Audio(), new Audio()];
+let playerTurn = 0;
 let clipQueue = [];        // lines waiting to be said, in order
-let clipNow = null;        // the line being said right now
+let clipNow = null;        // { item, player }: the line being said right now
 
 // Load the clip list and every clip into memory, so cues play instantly
 // (and work offline). Loading as blobs avoids a Safari problem with audio
@@ -39,27 +43,58 @@ async function loadVoiceClips() {
 
 function clipCount() { return Object.keys(clipUrls).length; }
 
-// Play the next waiting clip. Called straight away (not later) when nothing is
-// playing, so a clip started by a tap counts as "started by a tap" on iOS.
-function playNextClip() {
-  if (clipNow || !clipQueue.length) return;
-  const item = clipQueue.shift();
-  clipNow = item;
+function nextPlayer() {
+  playerTurn = (playerTurn + 1) % clipPlayers.length;
+  return clipPlayers[playerTurn];
+}
+
+// Start one line on the next player.
+function startClip(item) {
+  const player = nextPlayer();
+  const playing = { item, player };
+  clipNow = playing;
   const finish = (error) => {
     if (item.done) return;
     item.done = true;
     clearTimeout(item.timer);
-    if (clipNow === item) clipNow = null;
+    player.onended = null;
+    player.onplaying = null;
+    if (clipNow === playing) clipNow = null;
     if (error) item.reject(error); else item.resolve();
     playNextClip();
   };
   item.finish = finish;
   item.timer = setTimeout(() => finish(), 20000);   // safety net
-  clipPlayer.onended = () => finish();
+  player.onended = () => finish();
   const askedAt = performance.now();
-  clipPlayer.onplaying = () => noteVoiceDelay(performance.now() - askedAt);
-  clipPlayer.src = item.url;
-  clipPlayer.play().catch((e) => finish(e));
+  player.onplaying = () => noteVoiceDelay(performance.now() - askedAt);
+  player.muted = false;
+  player.src = item.url;
+  player.play().catch((e) => finish(e));
+}
+
+// Play the next waiting line, if nothing is playing. Called straight away (not
+// later), so a line started by a tap counts as "started by a tap" on iOS.
+function playNextClip() {
+  if (clipNow || !clipQueue.length) return;
+  startClip(clipQueue.shift());
+}
+
+// iOS lets each player make sound only after it has been started by a tap.
+// Call this from a tap (Start, Resume, a test button): it starts all three
+// players silently for a moment.
+function unlockVoice() {
+  usePlaybackAudio();
+  const anyClip = Object.values(clipUrls)[0];
+  if (!anyClip) return;
+  clipPlayers.forEach((player) => {
+    if (clipNow && clipNow.player === player) return;
+    player.muted = true;
+    player.src = anyClip;
+    player.play().then(() => {
+      if (player.src === anyClip && player.muted) { player.pause(); player.muted = false; }
+    }).catch(() => { player.muted = false; });
+  });
 }
 
 /* ---------- How long this device takes to start a clip ---------- */
@@ -145,10 +180,18 @@ function say(text) {
 }
 
 // Say something right now, cutting off anything still being said. For cues
-// that must land on the beat: 3-2-1, "Go!", rep counts.
+// that must land on the beat: 3-2-1, "Go!", rep counts. The new line starts
+// on a fresh player first; then the old one is stopped.
 function sayNow(text) {
-  stopSpeaking();
-  say(text);
+  const url = clipUrls[text];
+  if (!url) { stopSpeaking(); say(text); return; }
+  usePlaybackAudio();
+  const waiting = clipQueue;
+  clipQueue = [];
+  waiting.forEach((item) => item.resolve());
+  const old = clipNow;
+  startClip({ text, url, resolve() {}, reject() {} });
+  if (old) { old.player.pause(); old.item.finish(); }
 }
 
 // Stop talking now and forget anything waiting to be said.
@@ -156,8 +199,8 @@ function stopSpeaking() {
   const waiting = clipQueue;
   clipQueue = [];
   waiting.forEach((item) => item.resolve());
-  if (clipNow) { clipPlayer.pause(); clipNow.finish(); }
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (clipNow) { const now = clipNow; now.player.pause(); now.item.finish(); }
+  if ('speechSynthesis' in window && speechSynthesis.speaking) speechSynthesis.cancel();
 }
 
 loadVoiceClips();

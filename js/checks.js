@@ -647,6 +647,7 @@ function buildPage() {
     cardsEl.appendChild(card);
 
     card.querySelector('.run').addEventListener('click', () => {
+      unlockVoice();   // let this page's sound play (iOS needs a tap first)
       setLive(test.id, '');
       test.run();
     });

@@ -160,8 +160,8 @@ function openIntro(drill) {
    ================================================================ */
 
 function startDrill() {
-  if (settings.whistle) unlockSound();   // must happen during the tap, so later whistles can play
-  else usePlaybackAudio();
+  unlockVoice();                          // must happen during the tap, so later cues can play
+  if (settings.whistle) unlockSound();
   touchSession(currentDrill.name);
   logEvent('drill_start', { drillId: currentDrill.id, footMode: currentDrill.footMode });
   runner = new DrillRunner(currentDrill, settings, drawRun, finishDrill);
@@ -333,7 +333,7 @@ function restoreDrill() {
 $('intro-back').addEventListener('click', () => show('view-list'));
 $('intro-start').addEventListener('click', startDrill);
 $('run-pause').addEventListener('click', () => { runner.pause(); saveProgress(true); });
-$('run-resume').addEventListener('click', () => { if (settings.whistle) unlockSound(); keepScreenOn(); runner.resume(); });
+$('run-resume').addEventListener('click', () => { unlockVoice(); if (settings.whistle) unlockSound(); keepScreenOn(); runner.resume(); });
 $('run-end').addEventListener('click', endDrillEarly);
 $('wrap-done').addEventListener('click', finishSession);
 $('wrap-another').addEventListener('click', () => show('view-list'));
