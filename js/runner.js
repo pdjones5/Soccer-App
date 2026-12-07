@@ -4,6 +4,9 @@
     One-foot drill:   get ready → right foot set → switch feet → left foot set → done
     Both-feet drill:  get ready → set → done
 
+  In a routine, every drill after the first starts with a rest. During the
+  rest the coach says "Rest. Next up." and reads out the next drill.
+
   Timed sets count down. Rep sets count reps out loud at a steady pace
   (settings.repSeconds per rep). Drills with "calls" get random voice calls
   (or on-screen words, for "show") during the set.
@@ -14,10 +17,13 @@
 
 const SIDE_NAMES = { right: 'Right foot', left: 'Left foot', both: 'Both feet' };
 
-function buildSteps(drill, settings) {
-  const first = drill.footMode === 'left' ? 'left' : 'right';
+// options.firstSide: 'right' or 'left' (one-foot drills only). options.rest: start with a rest.
+function buildSteps(drill, settings, options) {
+  const first = options.firstSide || (drill.footMode === 'left' ? 'left' : 'right');
   const sides = isOneFoot(drill) ? [first, first === 'right' ? 'left' : 'right'] : ['both'];
-  const steps = [{ kind: 'ready', side: sides[0], ms: settings.getReadySeconds * 1000 }];
+  const steps = [];
+  if (options.rest) steps.push({ kind: 'rest', side: sides[0], ms: settings.restSeconds * 1000 });
+  steps.push({ kind: 'ready', side: sides[0], ms: settings.getReadySeconds * 1000 });
   sides.forEach((side, i) => {
     if (i > 0) steps.push({ kind: 'switch', side, ms: settings.switchSeconds * 1000 });
     if (drill.duration.reps) {
@@ -39,12 +45,17 @@ class DrillRunner {
     drill, settings: from drills.json
     onChange(): called whenever the screen should update
     onFinish(): called once, when the last set ends
+    options (all optional):
+      firstSide: 'right' or 'left', which foot goes first in a one-foot drill
+      rest: true to start with a rest (in a routine, between drills)
+      before: a promise to wait for before the coach starts talking
   */
-  constructor(drill, settings, onChange, onFinish) {
+  constructor(drill, settings, onChange, onFinish, options) {
     this.drill = drill;
     this.settings = settings;
+    this.options = options || {};
 
-    this.steps = buildSteps(drill, settings);
+    this.steps = buildSteps(drill, settings, this.options);
     this.onChange = onChange;
     this.onFinish = onFinish;
     this.stepIndex = 0;
@@ -69,11 +80,19 @@ class DrillRunner {
 
   // Start: first the coach reads the drill out loud ("briefing"), because
   // the screen faces away from him. Then get ready, 3-2-1, go.
+  // With a rest first, the drill is read out during the rest instead.
   start() {
     this.paused = false;
+    if (this.step().kind === 'rest') {
+      this.enterStep();
+      this.startClock();
+      this.onChange();
+      return;
+    }
     this.briefing = true;
-    const intro = this.drill.name + '. ' + this.drill.cues.join(' ');
-    speak(intro).catch(() => {}).then(() => {
+    Promise.resolve(this.options.before).catch(() => {})
+      .then(() => this.briefing && !this.stopped ? speak(this.introText()) : null)
+      .catch(() => {}).then(() => {
       if (!this.briefing || this.stopped) return;
       this.briefing = false;
       if (this.paused) { this.needsEnter = true; return; }   // paused during the briefing
@@ -82,6 +101,8 @@ class DrillRunner {
     });
     this.onChange();
   }
+
+  introText() { return this.drill.name + '. ' + this.drill.cues.join(' '); }
 
   pause() {
     if (this.finished || this.paused) return;
@@ -102,6 +123,8 @@ class DrillRunner {
       this.onChange();
       return;
     }
+    // Paused during a rest: start the rest again, so he hears the next drill.
+    if (this.step().kind === 'rest') this.enterStep();
     // After a pause in a set, give 3 seconds to get set again.
     if (this.step().kind === 'work') {
       this.resumeCountdown = 3000;
@@ -164,10 +187,12 @@ class DrillRunner {
     const step = this.step();
     const before = this.stepElapsed;
     this.stepElapsed += dt;
-    this.activeMs += dt;
+    if (step.kind !== 'rest') this.activeMs += dt;
     if (step.kind === 'work') this.workCues(step, before, this.stepElapsed);
-    else this.countdownCues(step, before, this.stepElapsed);
-    if (this.stepElapsed >= step.ms) this.nextStep();
+    else if (step.kind !== 'rest') this.countdownCues(step, before, this.stepElapsed);
+    // A rest lasts until the coach has finished reading out the next drill.
+    if (step.kind === 'rest' && this.restTalking) this.stepElapsed = Math.min(this.stepElapsed, step.ms);
+    else if (this.stepElapsed >= step.ms) this.nextStep();
     this.onChange();
   }
 
@@ -176,6 +201,11 @@ class DrillRunner {
     this.stepElapsed = 0;
     this.call = null;
     this.nextCallAt = null;
+    if (step.kind === 'rest') {
+      this.restTalking = true;
+      say('Rest. Next up.');
+      speak(this.introText()).catch(() => {}).then(() => { this.restTalking = false; });
+    }
     if (step.kind === 'ready') say(SIDE_NAMES[step.side] + '. Get ready.');
     if (step.kind === 'switch') say('Switch feet. ' + SIDE_NAMES[step.side] + ' next.');
     if (step.kind === 'work' && !this.goSaid) this.goSound();
@@ -206,7 +236,7 @@ class DrillRunner {
       this.finished = true;
       this.stop(true);
       if (this.settings.whistle) playWhistle().catch(() => {});
-      say('Done.');
+      this.doneSaid = speak('Done.').catch(() => {});   // so a routine can say more after it
       this.onFinish();
       return;
     }
@@ -258,6 +288,7 @@ class DrillRunner {
       call: this.call,
       callIsShown: !!(this.drill.calls && this.drill.calls.show),
       paused: this.paused,
+      resting: step.kind === 'rest',
       briefing: !!this.briefing,
       resumeCountdown: this.resumeCountdown,
       finished: this.finished

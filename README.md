@@ -12,7 +12,10 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
 | --- | --- |
 | `drills.json` | **All the drills.** Edit this to add or change drills (see below) |
 | `index.html`, `js/main.js` | The app: drill list → intro → drill → wrap-up → session done |
-| `js/runner.js` | Runs one drill: get ready, sets, switch feet, rep counts, calls |
+| `js/runner.js` | Runs one drill: (rest), get ready, sets, switch feet, rep counts, calls |
+| `js/routine.js` | Today's routine: picks the drills for the day |
+| `js/bests.js` | Counts he types in himself, and his best for each drill |
+| `js/profile.js` | His name and weaker foot, kept on the iPad only |
 | `js/drills.js` | Loads `drills.json` and checks each drill for mistakes |
 | `js/events.js` | Event log, saved on the iPad only |
 | `js/sound.js` | Plays the coach's voice clips (and the optional whistle) |
@@ -37,8 +40,8 @@ Drills live in `drills.json`, not in code. Each drill looks like this:
   "footMode": "right",                 // see below
   "duration": { "seconds": 20 },       // or { "reps": 8 }
   "cues": ["First tip", "Second tip"], // shown before the drill starts
-  "metric": "touches",                 // what a personal best would measure (Stage 2)
-  "progression": ["Slow", "Faster"],   // harder versions (Stage 2)
+  "metric": "touches",                 // what he counts for "Add my count"
+  "progression": ["Slow", "Faster"],   // harder versions (later stage)
   "calls": { "everySeconds": [2, 4], "say": ["Left", "Right"] }   // optional
 }
 ```
@@ -56,7 +59,9 @@ Drills live in `drills.json`, not in code. Each drill looks like this:
   Use `"say"` for spoken calls (the screen faces away from him, so this is
   the normal choice). `"show"` puts big words on screen instead.
 - **settings** at the top: `getReadySeconds`, `switchSeconds` (the break when
-  switching feet), `repSeconds` (pace of rep counting).
+  switching feet), `repSeconds` (pace of rep counting), `restSeconds` (rest
+  between drills in a routine), `warmUpDrillId` (the drill used as the
+  routine's warm-up; it's left out of the drill list).
   `voiceLeadMs`: extra milliseconds to start counting cues early. The app
   already measures how long the iPad takes to start a clip and allows for
   that; raise this if the voice is still behind, use a negative number if
@@ -105,6 +110,34 @@ The new version loads the next time the app is opened.
 Open the site in Safari → Share → **Add to Home Screen**. Open it from the
 icon (not from Safari) when running the checklist. Safari and the Home Screen
 app keep separate data and behave slightly differently.
+
+## Today's routine
+
+The big button at the top of the drill list. About 10 minutes: an optional
+warm-up, then 3 one-foot drills and 3 both-feet drills (Core only), taking
+turns, with a rest between drills. During the rest the coach says
+"Rest. Next up." and reads out the next drill.
+
+- The mix changes each day and is the same all day. The date picks it.
+  It never looks at what he has done before.
+- One-foot drills start with his weaker foot. Set it on the checklist page.
+- A new drill in `drills.json` with `"level": "core"` joins the routines
+  automatically.
+
+## His name
+
+A parent types it on the checklist page (Player). It is kept on that iPad
+only: not in the code, not on GitHub, not in the event log, never synced.
+The recorded coach voice can't say it, so the iPad's built-in voice says it
+at the start and end of a routine. That voice is silent when the iPad is on
+Silent.
+
+## Personal bests
+
+After a drill he can tap "Add my count (optional)" and type what he counted
+(per foot for one-foot drills). "My bests" (bottom of the drill list) shows his
+best for each drill. A new best is saved as a `personal_best` event: the count
+is in `reps`, and the foot in `footMode`.
 
 ## Privacy
 

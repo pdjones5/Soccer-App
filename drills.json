@@ -3,10 +3,25 @@
     "getReadySeconds": 5,
     "switchSeconds": 8,
     "repSeconds": 4,
+    "restSeconds": 20,
     "whistle": false,
-    "voiceLeadMs": 0
+    "voiceLeadMs": 0,
+    "warmUpDrillId": "warm-up-toe-taps"
   },
   "drills": [
+    {
+      "id": "warm-up-toe-taps",
+      "name": "Warm-up: Easy Toe Taps",
+      "level": "core",
+      "footMode": "alternating",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Easy toe taps on top of the ball, switching feet.",
+        "Nice and relaxed. Just get your feet moving."
+      ],
+      "metric": "touches",
+      "progression": []
+    },
     {
       "id": "speed-toe-taps",
       "name": "Speed Toe Taps",
@@ -330,7 +345,7 @@
       "cues": [
         "Number Call with one foot only.",
         "When you hear a number, dribble to that spot, then back to 1.",
-        "Right foot first, then left."
+        "One foot, then the other. You'll hear which."
       ],
       "calls": { "everySeconds": [3, 3], "say": ["Two", "Three", "Four", "Five", "Six"] },
       "metric": "spots reached",

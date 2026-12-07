@@ -789,7 +789,8 @@ async function showEventLog() {
     if (e.drillId) text += ': ' + (names[e.drillId] || e.drillId);
     const extra = [];
     if (e.durationMs) extra.push(formatClock(e.durationMs) + (e.type === 'session_end' ? ' total' : ' active'));
-    if (e.reps) extra.push(e.reps + ' reps');
+    if (e.type === 'personal_best') extra.push('count ' + e.reps + (e.footMode === 'right' || e.footMode === 'left' ? ', ' + e.footMode + ' foot' : ''));
+    else if (e.reps) extra.push(e.reps + ' reps');
     if (extra.length) text += ' (' + extra.join(', ') + ')';
     return when + '  ·  ' + text + (e.type === 'session_start' ? '\n' : '');
   });
@@ -828,6 +829,27 @@ $('reset-all').addEventListener('click', async () => {
   TESTS.forEach((t) => { setLive(t.id, ''); renderTest(t.id); });
 });
 
+/* ---------- Player profile (name and weaker foot) ---------- */
+
+function showProfile() {
+  const profile = getProfile();
+  $('profile-name').value = profile.name;
+  $('profile-foot').value = profile.weakerFoot;
+}
+
+$('profile-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  saveProfile({ name: $('profile-name').value, weakerFoot: $('profile-foot').value });
+  showProfile();
+  $('profile-saved').textContent = 'Saved.';
+});
+$('profile-hear').addEventListener('click', () => {
+  saveProfile({ name: $('profile-name').value, weakerFoot: $('profile-foot').value });
+  unlockVoice();
+  sayName();
+});
+
+showProfile();
 buildPage();
 checksOnLoad();
 preloadWhistle();

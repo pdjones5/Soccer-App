@@ -4,7 +4,10 @@
   so one typo can't break the app.
 */
 
-const DEFAULT_SETTINGS = { getReadySeconds: 5, switchSeconds: 8, repSeconds: 4, whistle: false, voiceLeadMs: 0 };
+const DEFAULT_SETTINGS = {
+  getReadySeconds: 5, switchSeconds: 8, repSeconds: 4, restSeconds: 20,
+  whistle: false, voiceLeadMs: 0, warmUpDrillId: ''
+};
 const LEVELS = ['core', 'challenge'];
 const FOOT_MODES = ['right', 'left', 'alternating', 'combined'];
 

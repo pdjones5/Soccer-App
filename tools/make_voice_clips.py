@@ -44,6 +44,8 @@ FIXED_LINES = [
     "Switch feet. Left foot next.", "Switch feet. Right foot next.",
     "Go!", "Ten seconds left.", "Done.", "Ready.",
     "Get ready.", "Switch feet.", "Time.",
+    # Routines (js/main.js and js/runner.js)
+    "Here's today's routine.", "That's the routine.", "Rest. Next up.",
 ]
 
 

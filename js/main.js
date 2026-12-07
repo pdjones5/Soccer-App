@@ -1,5 +1,6 @@
 /*
   The main app: drill list → drill intro → drill → wrap-up → session done.
+  Or: drill list → today's routine → drills with rests between → wrap-up.
 
   Sessions:
     - A session starts when the first drill starts (session_start).
@@ -27,6 +28,12 @@ let settings = DEFAULT_SETTINGS;
 let currentDrill = null;
 let runner = null;
 let lastSave = 0;
+// While a routine runs: { drillIds: [...], index: which drill now, firstSide: his weaker foot }
+let routine = null;
+let justDone = [];   // drills just finished, for "Add my count"
+
+const ROUTINE_START_LINE = 'Here\'s today\'s routine.';
+const ROUTINE_END_LINE = 'That\'s the routine.';
 
 function $(id) { return document.getElementById(id); }
 
@@ -109,7 +116,7 @@ function buildList() {
   const container = $('drill-groups');
   container.innerHTML = '';
   GROUPS.forEach((group) => {
-    const inGroup = drills.filter(group.match)
+    const inGroup = drills.filter((d) => group.match(d) && d.id !== settings.warmUpDrillId)
       .sort((a, b) => (a.level === b.level ? 0 : a.level === 'core' ? -1 : 1));
     if (!inGroup.length) return;
 
@@ -156,20 +163,99 @@ function openIntro(drill) {
 }
 
 /* ================================================================
+   Today's routine (preview)
+   ================================================================ */
+
+function todaysRoutine() { return buildRoutine(drills, settings); }
+
+function routineList() {
+  const r = todaysRoutine();
+  return ($('routine-warmup').checked && r.warmUp ? [r.warmUp] : []).concat(r.drills);
+}
+
+function drawRoutinePreview() {
+  const r = todaysRoutine();
+  const weaker = getProfile().weakerFoot;
+  $('routine-warmup').parentElement.hidden = !r.warmUp;
+  if (r.warmUp) $('routine-warmup-name').textContent = r.warmUp.name + ' (' + durationLabel(r.warmUp) + ')';
+  const list = $('routine-list');
+  list.innerHTML = '';
+  r.drills.forEach((d) => {
+    const li = document.createElement('li');
+    li.textContent = d.name + ' ';
+    const foot = document.createElement('span');
+    foot.className = 'foot';
+    foot.textContent = '· ' + footModeLabel(d) + ', ' + durationLabel(d);
+    li.appendChild(foot);
+    list.appendChild(li);
+  });
+  $('routine-tags').textContent = 'About ' + routineMinutes(routineList(), settings) + ' min · a short rest between drills';
+  $('routine-note').textContent = 'One-foot drills start with your ' + weaker + ' foot.';
+}
+
+function openRoutine() {
+  drawRoutinePreview();
+  show('view-routine');
+}
+
+// Options for the drill runner, for the drill the routine is on now.
+function routineOptions(drill) {
+  return {
+    firstSide: isOneFoot(drill) ? routine.firstSide : undefined,
+    rest: routine.index > 0
+  };
+}
+
+function startRoutine() {
+  // All of this must happen during the tap, so the iPad lets it make sound.
+  unlockVoice();
+  if (settings.whistle) unlockSound();
+  const list = routineList();
+  if (!list.length) return;
+  routine = { drillIds: list.map((d) => d.id), index: 0, firstSide: getProfile().weakerFoot };
+  justDone = [];
+  // His name (built-in voice), then "Here's today's routine.", then the first drill.
+  const before = sayName().then(() => speak(ROUTINE_START_LINE)).catch(() => {});
+  runDrill(list[0], before);
+}
+
+/* ================================================================
    3. Running a drill
    ================================================================ */
 
 function startDrill() {
   unlockVoice();                          // must happen during the tap, so later cues can play
   if (settings.whistle) unlockSound();
-  touchSession(currentDrill.name);
-  logEvent('drill_start', { drillId: currentDrill.id, footMode: currentDrill.footMode });
-  runner = new DrillRunner(currentDrill, settings, drawRun, finishDrill);
-  $('run-drill').textContent = currentDrill.name;
+  routine = null;
+  justDone = [];
+  runDrill(currentDrill);
+}
+
+// Start one drill (on its own, or the routine's current drill).
+function runDrill(drill, before) {
+  currentDrill = drill;
+  touchSession(drill.name);
+  logEvent('drill_start', { drillId: drill.id, footMode: drill.footMode });
+  const options = routine ? routineOptions(drill) : {};
+  options.before = before;
+  runner = new DrillRunner(drill, settings, drawRun, finishDrill, options);
+  drawRunTitle();
   show('view-run');
   keepScreenOn();
   runner.start();
   drawRun();
+}
+
+function drawRunTitle() {
+  // "2 of 6" in a routine (the warm-up isn't counted).
+  let where = '';
+  if (routine && currentDrill.id !== settings.warmUpDrillId) {
+    const main = routine.drillIds.filter((id) => id !== settings.warmUpDrillId);
+    where = ' · ' + (main.indexOf(currentDrill.id) + 1) + ' of ' + main.length;
+  }
+  $('run-drill').textContent = currentDrill.name + where;
+  $('run-skip').hidden = !routine || routine.index >= routine.drillIds.length - 1;
+  $('run-end').textContent = routine ? 'End routine' : 'End drill';
 }
 
 function drawRun() {
@@ -185,6 +271,9 @@ function drawRun() {
   if (v.briefing) {
     phase = 'Listen';
     big = '';
+  } else if (v.resting && !v.paused) {
+    phase = 'Rest · next up';
+    big = v.remainingMs > 0 ? String(Math.ceil(v.remainingMs / 1000)) : '';
   } else if (v.resumeCountdown > 0) {
     phase = 'Get ready';
     big = String(Math.ceil(v.resumeCountdown / 1000));
@@ -218,7 +307,7 @@ function drawRun() {
   $('run-paused').hidden = !v.paused;
   $('run-pause').hidden = v.paused;
   if (v.paused) {
-    $('paused-where').textContent = currentDrill.name + ' · ' + v.sideName +
+    $('paused-where').textContent = (v.resting ? 'Rest before ' : '') + currentDrill.name + ' · ' + v.sideName +
       (v.kind === 'work' && !v.reps ? ' · ' + formatClock(v.remainingMs) + ' left' : '') +
       (v.kind === 'work' && v.reps ? ' · ' + v.rep + ' of ' + v.reps + ' reps done' : '');
   }
@@ -234,13 +323,13 @@ function saveProgress(force) {
   lastSave = now;
   const snap = runner.snapshot();
   snap.savedAt = now;
+  snap.routine = routine;
   localStorage.setItem(ACTIVE_KEY, JSON.stringify(snap));
   touchSession();
 }
 
 function finishDrill() {
   localStorage.removeItem(ACTIVE_KEY);
-  letScreenSleep();
   const reps = runner.totalReps();
   logEvent('drill_complete', {
     drillId: currentDrill.id,
@@ -249,19 +338,37 @@ function finishDrill() {
     reps: reps || undefined
   });
   touchSession();
-  $('wrap-title').textContent = currentDrill.name + ': done.';
-  $('wrap-detail').textContent = isOneFoot(currentDrill)
-    ? 'Right and left, ' + durationLabel(currentDrill).replace(' each foot', '') + ' each.'
-    : durationLabel(currentDrill) + ', both feet.';
+  if (currentDrill.id !== settings.warmUpDrillId) justDone.push(currentDrill);
+  const doneSaid = runner.doneSaid;
   runner = null;
-  show('view-wrap');
+
+  if (routine && nextRoutineDrill()) return;   // on to the rest before the next drill
+  letScreenSleep();
+  if (routine) {
+    // "Done." then his name (built-in voice), then "That's the routine."
+    Promise.resolve(doneSaid).then(sayName).then(() => speak(ROUTINE_END_LINE)).catch(() => {});
+    showWrap('Today\'s routine: done.', justDone.length + ' drills done.');
+    routine = null;
+    return;
+  }
+  showWrap(currentDrill.name + ': done.', isOneFoot(currentDrill)
+    ? 'Right and left, ' + durationLabel(currentDrill).replace(' each foot', '') + ' each.'
+    : durationLabel(currentDrill) + ', both feet.');
 }
 
-function endDrillEarly() {
-  if (!runner) return;
+// Routine: start the next drill (with a rest first). False if there are none left.
+function nextRoutineDrill() {
+  while (routine.index < routine.drillIds.length - 1) {
+    routine.index += 1;
+    const next = drills.find((d) => d.id === routine.drillIds[routine.index]);
+    if (next) { runDrill(next); return true; }
+  }
+  return false;
+}
+
+function abandonDrill() {
   runner.stop();
   localStorage.removeItem(ACTIVE_KEY);
-  letScreenSleep();
   logEvent('drill_abandon', {
     drillId: currentDrill.id,
     footMode: currentDrill.footMode,
@@ -269,10 +376,119 @@ function endDrillEarly() {
     reps: runner.totalReps() || undefined
   });
   touchSession();
-  $('wrap-title').textContent = currentDrill.name + ': stopped.';
-  $('wrap-detail').textContent = 'That\'s fine. Pick it up again whenever you like.';
   runner = null;
+}
+
+function endDrillEarly() {
+  if (!runner) return;
+  abandonDrill();
+  letScreenSleep();
+  if (routine) {
+    routine = null;
+    showWrap('Routine stopped.', 'That\'s fine. Pick it up again whenever you like.');
+    return;
+  }
+  showWrap(currentDrill.name + ': stopped.', 'That\'s fine. Pick it up again whenever you like.');
+}
+
+// Routine only: skip the rest of this drill and go to the next one.
+function skipDrill() {
+  if (!runner || !routine) return;
+  abandonDrill();
+  if (!nextRoutineDrill()) endDrillEarly();
+}
+
+function showWrap(title, detail) {
+  $('wrap-title').textContent = title;
+  $('wrap-detail').textContent = detail;
+  $('wrap-count').hidden = justDone.length === 0;
+  $('wrap-count-note').hidden = true;
   show('view-wrap');
+}
+
+/* ================================================================
+   4b. Add my count (optional) and My bests
+   ================================================================ */
+
+const SIDE_WORDS = { right: 'Right foot', left: 'Left foot', both: '' };
+
+function openCounts() {
+  const rows = $('count-rows');
+  rows.innerHTML = '';
+  justDone.forEach((drill, i) => {
+    const row = document.createElement('div');
+    row.className = 'count-row';
+    const h2 = document.createElement('h2');
+    h2.textContent = drill.name + ' · ' + drill.metric;
+    row.appendChild(h2);
+    const inputs = document.createElement('div');
+    inputs.className = 'count-inputs';
+    countSides(drill).forEach((side) => {
+      const label = document.createElement('label');
+      if (SIDE_WORDS[side]) label.append(SIDE_WORDS[side] + ' ');
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.inputMode = 'numeric';
+      input.min = '0';
+      input.max = '999';
+      input.dataset.index = i;
+      input.dataset.side = side;
+      label.appendChild(input);
+      inputs.appendChild(label);
+    });
+    row.appendChild(inputs);
+    rows.appendChild(row);
+  });
+  show('view-count');
+}
+
+function saveCounts() {
+  const bests = [];
+  let saved = 0;
+  $('count-rows').querySelectorAll('input').forEach((input) => {
+    const count = Math.round(Number(input.value));
+    if (input.value === '' || !(count > 0) || count > 999) return;
+    const drill = justDone[Number(input.dataset.index)];
+    saved += 1;
+    if (addCount(drill, input.dataset.side, count)) {
+      bests.push(drill.name + (SIDE_WORDS[input.dataset.side] ? ', ' + SIDE_WORDS[input.dataset.side].toLowerCase() : '') +
+        ': ' + count + ' ' + drill.metric);
+    }
+  });
+  const note = $('wrap-count-note');
+  note.textContent = !saved ? 'Nothing saved.'
+    : 'Saved.' + (bests.length ? ' New best: ' + bests.join('. ') + '.' : '');
+  note.hidden = false;
+  $('wrap-count').hidden = saved > 0;
+  show('view-wrap');
+}
+
+function openBests() {
+  const list = $('bests-list');
+  list.innerHTML = '';
+  drills.forEach((drill) => {
+    const parts = countSides(drill)
+      .map((side) => ({ side, best: bestCount(drill.id, side) }))
+      .filter((b) => b.best !== null)
+      .map((b) => (SIDE_WORDS[b.side] ? SIDE_WORDS[b.side] + ' ' : '') + b.best);
+    if (!parts.length) return;
+    const row = document.createElement('div');
+    row.className = 'count-row';
+    const h2 = document.createElement('h2');
+    h2.textContent = drill.name;
+    const p = document.createElement('p');
+    p.className = 'best-line';
+    p.textContent = parts.join(' · ') + ' ' + drill.metric;
+    row.append(h2, p);
+    list.appendChild(row);
+  });
+  if (!list.children.length) {
+    const p = document.createElement('p');
+    p.className = 'safety';
+    p.textContent = 'Nothing here yet. After a drill, you can add your count if you counted.';
+    list.appendChild(p);
+  }
+  show('view-bests');
 }
 
 /* ================================================================
@@ -318,9 +534,11 @@ function restoreDrill() {
     return false;
   }
   currentDrill = drill;
-  runner = new DrillRunner(drill, settings, drawRun, finishDrill);
+  routine = saved.routine || null;
+  justDone = [];
+  runner = new DrillRunner(drill, settings, drawRun, finishDrill, routine ? routineOptions(drill) : {});
   runner.restore(saved);
-  $('run-drill').textContent = drill.name;
+  drawRunTitle();
   show('view-run');
   drawRun();
   return true;
@@ -335,6 +553,16 @@ $('intro-start').addEventListener('click', startDrill);
 $('run-pause').addEventListener('click', () => { runner.pause(); saveProgress(true); });
 $('run-resume').addEventListener('click', () => { unlockVoice(); if (settings.whistle) unlockSound(); keepScreenOn(); runner.resume(); });
 $('run-end').addEventListener('click', endDrillEarly);
+$('run-skip').addEventListener('click', skipDrill);
+$('open-routine').addEventListener('click', openRoutine);
+$('routine-back').addEventListener('click', () => show('view-list'));
+$('routine-start').addEventListener('click', startRoutine);
+$('routine-warmup').addEventListener('change', drawRoutinePreview);
+$('wrap-count').addEventListener('click', openCounts);
+$('count-back').addEventListener('click', () => show('view-wrap'));
+$('count-save').addEventListener('click', saveCounts);
+$('open-bests').addEventListener('click', openBests);
+$('bests-back').addEventListener('click', () => show('view-list'));
 $('wrap-done').addEventListener('click', finishSession);
 $('wrap-another').addEventListener('click', () => show('view-list'));
 $('end-home').addEventListener('click', () => show('view-list'));
@@ -362,6 +590,7 @@ async function startApp() {
     console.error(e);
   }
   buildList();
+  if (drills.length) $('routine-meta').textContent = 'About ' + routineMinutes(routineList(), settings) + ' min · one foot and both feet';
   showVersion();
   if (!restoreDrill()) show('view-list');
 }

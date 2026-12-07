@@ -18,12 +18,32 @@
 
   <!-- 1. Drill list -->
   <section class="view" id="view-list">
+    <button class="routine-button" id="open-routine">
+      <span class="drill-name">Today's routine</span>
+      <span class="drill-meta" id="routine-meta">About 10 min · one foot and both feet</span>
+    </button>
     <header class="list-head">
-      <h1>Pick a drill</h1>
+      <h1>Or pick a drill</h1>
     </header>
     <div id="drill-groups"></div>
     <p class="load-error" id="load-error" hidden></p>
-    <footer class="parent-link"><span id="app-version"></span> · <a href="checks.html">Parent: iPad checklist</a></footer>
+    <footer class="parent-link"><button class="link-button" id="open-bests">My bests</button> · <span id="app-version"></span> · <a href="checks.html">Parent: iPad checklist</a></footer>
+  </section>
+
+  <!-- Today's routine: what's in it, then Start -->
+  <section class="view" id="view-routine" hidden>
+    <button class="back-button" id="routine-back">‹ Drills</button>
+    <div class="intro">
+      <div class="intro-text">
+        <p class="tags" id="routine-tags"></p>
+        <h1>Today's routine</h1>
+        <label class="toggle-row"><input type="checkbox" id="routine-warmup" checked> <span id="routine-warmup-name">Warm-up</span></label>
+        <ol class="routine-list" id="routine-list"></ol>
+        <p class="safety" id="routine-note"></p>
+        <p class="safety">Clear the space around the mat. Stop if anything hurts.</p>
+      </div>
+      <button class="start-button" id="routine-start">Start</button>
+    </div>
   </section>
 
   <!-- 2. Drill intro: what to do, then Start -->
@@ -59,6 +79,7 @@
       <p class="paused-where" id="paused-where"></p>
       <div class="paused-buttons">
         <button class="start-button" id="run-resume">Resume</button>
+        <button class="quiet-button" id="run-skip" hidden>Skip this drill</button>
         <button class="quiet-button" id="run-end">End drill</button>
       </div>
     </div>
@@ -71,6 +92,28 @@
     <div class="wrap-buttons">
       <button class="start-button" id="wrap-done">Done for today</button>
       <button class="quiet-button" id="wrap-another">Another drill</button>
+    </div>
+    <p class="wrap-detail" id="wrap-count-note" hidden></p>
+    <button class="link-button" id="wrap-count">Add my count (optional)</button>
+  </section>
+
+  <!-- Optional: he types in a count he made himself -->
+  <section class="view" id="view-count" hidden>
+    <button class="back-button" id="count-back">‹ Back</button>
+    <div class="count-page">
+      <h1>Add my count</h1>
+      <p class="safety">Only if you counted. Leave any box empty.</p>
+      <div id="count-rows"></div>
+      <button class="start-button" id="count-save">Save</button>
+    </div>
+  </section>
+
+  <!-- My bests: a plain list -->
+  <section class="view" id="view-bests" hidden>
+    <button class="back-button" id="bests-back">‹ Drills</button>
+    <div class="count-page">
+      <h1>My bests</h1>
+      <div id="bests-list"></div>
     </div>
   </section>
 
@@ -86,6 +129,9 @@
   <script src="js/sound.js"></script>
   <script src="js/events.js"></script>
   <script src="js/drills.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/routine.js"></script>
+  <script src="js/bests.js"></script>
   <script src="js/runner.js"></script>
   <script src="js/main.js"></script>
 </body>

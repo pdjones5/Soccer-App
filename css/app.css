@@ -311,3 +311,32 @@ button.small { min-height: 40px; padding: 6px 14px; background: var(--line); col
 .parent-info .has-problem { color: var(--fail); font-weight: 700; }
 .parent-info pre { white-space: pre-wrap; font-size: 12px; background: var(--panel); padding: 10px; border-radius: 8px; }
 
+
+/* ---------- Stage 2: routine, counts, bests ---------- */
+
+.routine-button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%;
+  padding: 18px 22px; margin: 4px 0 10px; text-align: left;
+  background: var(--panel); color: var(--text);
+  border: 2px solid var(--accent); border-radius: 16px; font-weight: 400;
+}
+.routine-button .drill-name { font-size: 28px; }
+.link-button { background: none; color: var(--muted); padding: 4px 0; font-size: inherit; font-weight: 400; text-decoration: underline; }
+.toggle-row { display: flex; align-items: center; gap: 12px; font-size: 22px; margin: 0 0 8px; }
+.toggle-row input { width: 28px; height: 28px; }
+.routine-list { font-size: 22px; line-height: 1.55; padding-left: 28px; margin: 0 0 14px; }
+.routine-list .foot { color: var(--muted); font-size: 17px; }
+.count-page { max-width: 720px; }
+.count-page h1 { font-size: 40px; margin: 4px 0 8px; }
+.count-row { background: var(--panel); border-radius: 14px; padding: 14px 18px; margin: 12px 0; }
+.count-row h2 { font-size: 22px; margin: 0 0 8px; }
+.count-inputs { display: flex; gap: 24px; flex-wrap: wrap; }
+.count-inputs label { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.count-inputs input {
+  width: 110px; font-size: 26px; padding: 8px 10px; border-radius: 10px;
+  border: 2px solid var(--line); background: var(--bg); color: var(--text);
+}
+.count-page .start-button { margin-top: 10px; }
+.best-line { font-size: 20px; margin: 4px 0 0; color: var(--text); }
+.profile-form { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 6px 0 12px; }
+.profile-form input, .profile-form select { font-size: 16px; padding: 6px 8px; border-radius: 8px; }
