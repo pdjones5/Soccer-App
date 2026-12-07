@@ -142,7 +142,9 @@ row, coming back after breaks, and per drill: started (his pick or in the
 routine), finished, stopped early, repeats. Plus his counts over time.
 Settings: his name, weaker foot, routine level (Core only, or Core and
 Challenge), passcode. Backup: save a file (share sheet → Save to Files),
-restore from one (nothing is doubled), and delete all data.
+restore from one (nothing is doubled), "Start fresh" (clears the history
+and counts but keeps his name, settings, passcode and sync), and delete all
+data. See `DRY_RUN.md` for the pre-Christmas checklist and clean install.
 
 ## Drill diagrams
 

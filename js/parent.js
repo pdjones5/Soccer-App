@@ -256,6 +256,16 @@ $('import').addEventListener('change', async (e) => {
   }
 });
 
+$('start-fresh').addEventListener('click', () => {
+  if (!confirm('Clear the drill history and his counts on this iPad? His name, settings, passcode and sync stay. Save a backup first if you might want the history.')) return;
+  startFresh();
+  shown = null;
+  drawMetrics();
+  drawSync();
+  $('data-note').textContent = 'Fresh start: history and counts cleared.' +
+    (syncConfigured() ? ' To clear what was already synced, use "Delete all synced data" on your phone.' : '');
+});
+
 $('clear-all').addEventListener('click', () => {
   if (!confirm('Delete ALL of the app\'s data on this iPad: the log, his counts, his name, settings and the passcode? Save a backup first if you might want it.')) return;
   if (!confirm('Really delete everything? This can\'t be undone.')) return;

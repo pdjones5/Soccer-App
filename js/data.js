@@ -91,6 +91,15 @@ function importBackup(text) {
   return { newEvents, newCounts };
 }
 
+// Start fresh (e.g. before the first real use): clears the event log, his
+// counts, any open session or drill and test leftovers. Keeps his name,
+// settings, the passcode and phone sync.
+function startFresh() {
+  [EVENTS_KEY, COUNTS_KEY, 'footwork.session', 'footwork.activeDrill', 'footwork.lastError',
+    'footwork.missingClips', 'footwork.checks.v1'].forEach((key) => localStorage.removeItem(key));
+  if (typeof resendEverything === 'function') resendEverything();   // sync starts from the new, empty log
+}
+
 // Deletes everything the app keeps on this iPad: event log, counts, his name,
 // settings, the parent passcode and test results. The app's offline files stay.
 function clearAllData() {

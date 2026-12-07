@@ -156,9 +156,12 @@ async function sendUnsent() {
   const state = getSyncState();
   const events = getEvents();
   const counts = getCounts();
-  // Events are only ever added at the end, so "sent so far" is a position in the list.
-  const newEvents = events.slice(Math.min(state.sentEvents, events.length));
-  const newCounts = counts.slice(Math.min(state.sentCounts, counts.length));
+  // Events are only ever added at the end, so "sent so far" is a position in
+  // the list. If the list got shorter (history cleared), start again from 0.
+  const fromE = state.sentEvents > events.length ? 0 : state.sentEvents;
+  const fromC = state.sentCounts > counts.length ? 0 : state.sentCounts;
+  const newEvents = events.slice(fromE);
+  const newCounts = counts.slice(fromC);
   if (!newEvents.length && !newCounts.length) return { events: 0, counts: 0 };
   try {
     const token = await deviceToken();
