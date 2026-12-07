@@ -394,3 +394,6 @@ button.danger { background: var(--fail); color: #fff; }
 .diagram-box { margin: 0; text-align: center; }
 .mat-diagram { width: min(360px, 34vw); height: auto; display: block; }
 .diagram-box figcaption { color: var(--muted); font-size: 15px; margin-top: 6px; }
+.move-diagram { width: auto; height: min(260px, 34vh); max-width: min(360px, 34vw); }
+.diagram-box figcaption { max-width: min(360px, 34vw); margin-left: auto; margin-right: auto; }
+.diagram-box .link-button { font-size: 15px; min-height: 36px; }

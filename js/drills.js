@@ -38,9 +38,12 @@ function checkDrill(d) {
     if (c && c.firstAfterSeconds !== undefined && !(c.firstAfterSeconds >= 0)) problems.push('"calls.firstAfterSeconds" must be a number');
   }
   if (d.diagram !== undefined) {
-    const routes = d.diagram && d.diagram.routes;
+    const g = d.diagram || {};
     const isSpot = (n) => Number.isInteger(n) && n >= 1 && n <= 6;
-    if (!Array.isArray(routes) || !routes.every((r) => Array.isArray(r) && r.length >= 2 && r.every(isSpot))) {
+    const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === 'number' && Math.abs(v) <= 4);
+    if (g.move !== undefined) {
+      if (!Array.isArray(g.move) || g.move.length < 2 || !g.move.every(isPoint)) problems.push('"diagram.move" must be a list of [x, y] points, like [[0, 0], [0, 1]]');
+    } else if (!Array.isArray(g.routes) || !g.routes.every((r) => Array.isArray(r) && r.length >= 2 && r.every(isSpot))) {
       problems.push('"diagram.routes" must be lists of spot numbers 1 to 6, like [[1, 4, 1]]');
     }
   }

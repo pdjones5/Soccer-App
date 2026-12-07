@@ -159,9 +159,13 @@ function openIntro(drill) {
     li.textContent = cue;
     list.appendChild(li);
   });
-  $('intro-diagram').replaceChildren(matDiagram(drill));
+  const picture = matDiagram(drill);
+  $('intro-diagram').replaceChildren(picture);
   $('intro-diagram-caption').textContent = diagramCaption(drill);
+  $('intro-replay').hidden = !picture.replay;
+  $('intro-replay').onclick = picture.replay;
   show('view-intro');
+  if (picture.replay) setTimeout(picture.replay, 400);   // plays once; "Show again" replays it
 }
 
 /* ================================================================

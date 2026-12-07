@@ -153,7 +153,16 @@ drill in `drills.json` to draw its path:
   Several routes are allowed: `[[1, 3, 1], [1, 5, 1]]`.
 - `{ "routes": [[1, 2], [1, 3]], "dashed": true }`: dashed lines, for
   "go when that number is called".
+- `{ "move": [[0.6, 0], [0.6, 1], [-0.9, 1]] }`: a move on the spot, seen
+  close up from above with his feet at the bottom. Points are in
+  ball-widths: x is right (+) or left (-), y is back towards him (+) or
+  forward (-). Steps are numbered. One-foot drills show the right foot.
+  Add `"curve": true` for circles and figure eights.
+- `"caption": "..."` replaces the line under any picture.
 - No `"diagram"`: the picture shows the ball on 1 ("on the spot").
+
+Routes and moves play once as a moving ball when the intro opens; "Show
+again" replays them.
 
 Spots: 1 bottom middle, 2 bottom-left, 3 top-left, 4 top-middle,
 5 top-right, 6 bottom-right.
