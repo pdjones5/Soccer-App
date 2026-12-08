@@ -89,6 +89,7 @@ async function start() {
 
 function stop() {
   running = false;
+  stopCount();
   if (stream) stream.getTracks().forEach((t) => t.stop());
   stream = null;
   video.srcObject = null;
@@ -120,23 +121,68 @@ function loop() {
 
 /* ---------- Touch counting ---------- */
 
+// Counting only happens between "Go" and "Stop count", so stepping onto
+// the ball before, or off it after, isn't counted.
+let counting = 'off';            // 'off' | 'countdown' | 'on'
+let countdownTimer = null;
+let atGo = { left: 0, right: 0 };   // counts when Go was said; shown counts start from here
+
 function countTouches(now, points) {
+  // Where each foot is: its height in pixels (bigger = lower), or null if unseen.
+  const px = (p) => [p.x * video.videoWidth, p.y * video.videoHeight];
+  const feet = {};
   ['left', 'right'].forEach((side) => {
     const leg = LEGS[side];
-    if (!points || !seenShare(points, leg.foot.concat([leg.hip]))) { counters[side].lost(); return; }
+    feet[side] = points && seenShare(points, leg.foot.concat([leg.hip]))
+      ? leg.foot.reduce((sum, i) => sum + px(points[i])[1], 0) / leg.foot.length
+      : null;
+  });
+  ['left', 'right'].forEach((side) => {
+    const leg = LEGS[side];
+    if (feet[side] === null) { counters[side].lost(); return; }
     // Work in pixels so up-down and side-to-side are measured the same way.
-    const px = (p) => [p.x * video.videoWidth, p.y * video.videoHeight];
     const [hx, hy] = px(points[leg.hip]), [ax, ay] = px(points[leg.ankle]);
     const legLength = Math.hypot(hx - ax, hy - ay);
-    const footY = leg.foot.reduce((sum, i) => sum + px(points[i])[1], 0) / leg.foot.length;
-    counters[side].update(now, footY, legLength);
+    const other = side === 'left' ? 'right' : 'left';
+    counters[side].update(now, feet[side], feet[other], legLength);   // keeps "floor level" up to date
   });
-  $('count-left').textContent = String(counters.left.count);
-  $('count-right').textContent = String(counters.right.count);
-  $('count-total').textContent = String(counters.left.count + counters.right.count);
+  if (counting === 'on') showCounts();
+}
+
+function showCounts() {
+  const left = counters.left.count - atGo.left, right = counters.right.count - atGo.right;
+  $('count-left').textContent = String(left);
+  $('count-right').textContent = String(right);
+  $('count-total').textContent = String(left + right);
+}
+
+function startCount() {
+  clearInterval(countdownTimer);
+  ['count-left', 'count-right', 'count-total'].forEach((id) => { $(id).textContent = '0'; });
+  counting = 'countdown';
+  let n = 3;
+  $('count-go').textContent = 'Stop count';
+  $('count-state').textContent = 'Counting starts in ' + n + '…';
+  countdownTimer = setInterval(() => {
+    n -= 1;
+    if (n > 0) { $('count-state').textContent = 'Counting starts in ' + n + '…'; return; }
+    clearInterval(countdownTimer);
+    atGo = { left: counters.left.count, right: counters.right.count };
+    counting = 'on';
+    $('count-state').textContent = 'Go! Counting…';
+  }, 1000);
+}
+
+function stopCount() {
+  clearInterval(countdownTimer);
+  const was = counting;
+  counting = 'off';
+  $('count-go').textContent = 'Start count';
+  $('count-state').textContent = was === 'on' ? 'Stopped. Compare with your count.' : '';
 }
 
 function resetCounts() {
+  stopCount();
   counters.left.reset();
   counters.right.reset();
   ['count-left', 'count-right', 'count-total'].forEach((id) => { $(id).textContent = '0'; });
@@ -219,7 +265,7 @@ function showStats(now) {
 
 $('lab-start').addEventListener('click', start);
 $('lab-stop').addEventListener('click', stop);
-$('count-reset').addEventListener('click', resetCounts);
+$('count-go').addEventListener('click', () => { if (counting === 'off') startCount(); else stopCount(); });
 $('count-sensitivity').addEventListener('change', (e) => {
   counters.left.setSensitivity(e.target.value);
   counters.right.setSensitivity(e.target.value);

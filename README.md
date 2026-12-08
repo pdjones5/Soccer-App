@@ -188,9 +188,11 @@ the stand's position lets the iPad see his feet well enough for touch counting.
   `vendor/mediapipe/` (about 17 MB). It's the app's only outside code. See
   `vendor/mediapipe/README.md` for why it's this version (newer versions send
   usage metrics to Google).
-- **Touch count**: counts toe taps per foot (a touch = the foot lifts onto the
-  ball and comes back down). Reset, count 20 out loud, compare. If it counts
-  too many or too few, change Sensitivity. Lab only: his drills don't use it yet.
+- **Touch count**: counts toe taps per foot. A touch = the foot lifts onto the
+  ball (above the floor and above his other foot, so little hops don't count)
+  and comes back down. Tap Start count: after a 3-second countdown it counts
+  until you tap Stop count, so stepping on and off isn't counted. Count 20 out
+  loud and compare; change Sensitivity if it's off. Lab only for now.
 - The 17 MB loads the first time the lab is opened (with internet), then works
   offline. The drills never load it.
 
