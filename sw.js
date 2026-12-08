@@ -9,12 +9,15 @@
   The browser only notices an update when this file's bytes change.
   The new version is picked up the next time the app is opened.
 
+  The Camera lab's tracking files (vendor/mediapipe/, about 17 MB) are not
+  downloaded on install: they're saved the first time the Camera lab is used.
+
   Exception: drills.json and audio/voice/clips.json. They're served from the saved copy (so the app opens
   fast and works offline), and a fresh copy is fetched in the background
   whenever there's internet. So after you edit drills.json and push, the
   change shows up the next time the app is opened. No version bump needed.
 */
-const VERSION = 'stage5-1';
+const VERSION = 'camera-1';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [
@@ -22,6 +25,8 @@ const ASSETS = [
   'index.html',
   'checks.html',
   'parent.html',
+  'camera.html',
+  'js/camera-lab.js',
   'manifest.webmanifest',
   'css/app.css',
   'js/app.js',

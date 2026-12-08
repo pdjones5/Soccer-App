@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- This page may only talk to this app's own address: nothing can be sent anywhere else. -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
+  <meta name="theme-color" content="#0f1f17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Footwork">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <title>Camera lab · Footwork Mat</title>
+</head>
+<body class="camera-lab">
+  <header class="topbar">
+    <a class="back" href="parent.html">‹ Parent view</a>
+    <h1>Camera lab</h1>
+    <span class="status-line">Test only · nothing is recorded, saved or sent</span>
+  </header>
+
+  <main class="lab" id="lab" hidden>
+    <div class="lab-view">
+      <video id="lab-video" playsinline muted></video>
+      <canvas id="lab-overlay"></canvas>
+      <div class="lab-placeholder" id="lab-placeholder">
+        <p>Put the iPad on its stand where it will be for drills, facing the mat.</p>
+        <button id="lab-start">Start camera and tracking</button>
+        <p class="panel-hint" id="lab-loading"></p>
+      </div>
+    </div>
+
+    <aside class="lab-side">
+      <h2>How well it can see him</h2>
+      <p class="panel-hint">Last 5 seconds. Have him stand on 1 and do toe taps, then a lap of the mat.</p>
+      <dl class="lab-stats">
+        <dt>Person seen</dt><dd id="stat-person">–</dd>
+        <dt>Left foot tracked</dt><dd id="stat-left">–</dd>
+        <dt>Right foot tracked</dt><dd id="stat-right">–</dd>
+        <dt>Checks per second</dt><dd id="stat-fps">–</dd>
+      </dl>
+      <p class="lab-verdict" id="lab-verdict"></p>
+      <p class="panel-hint">Orange dots: his left foot. Blue: his right. If the dots stay on his feet while he moves, touch counting is worth trying next.</p>
+      <p class="panel-hint" id="lab-engine"></p>
+      <button class="small" id="lab-stop" hidden>Stop camera</button>
+    </aside>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/bests.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/gate.js"></script>
+  <script type="module" src="js/camera-lab.js"></script>
+</body>
+</html>

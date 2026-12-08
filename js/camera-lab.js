@@ -1,0 +1,196 @@
+/*
+  Camera lab (parent-only test page): can body tracking see him and his
+  feet from the stand?
+
+  - Back camera, live. The picture is analysed on the iPad by MediaPipe
+    Pose (vendor/mediapipe/) and a stick figure is drawn over it.
+  - Nothing is recorded, saved or sent. The page also blocks any connection
+    to anywhere but this app (see the Content-Security-Policy in camera.html).
+  - The camera stops when you leave the page or tap Stop.
+
+  The tracking files (about 17 MB) load the first time the lab is used and
+  are then kept on the iPad, so it works offline afterwards.
+*/
+
+import { PoseLandmarker } from '../vendor/mediapipe/vision_bundle.mjs';
+
+const $ = (id) => document.getElementById(id);
+const WINDOW_MS = 5000;          // stats cover the last 5 seconds
+const SEEN = 0.6;                // a point counts as seen above this visibility
+// MediaPipe point numbers: his left side is odd, right side even.
+const LEFT_FOOT = [27, 29, 31];  // ankle, heel, toes
+const RIGHT_FOOT = [28, 30, 32];
+const LEFT_COLOUR = '#f5a04a';
+const RIGHT_COLOUR = '#5aa9e6';
+
+let tracker = null;
+let stream = null;
+let running = false;
+let lastVideoTime = -1;
+let frames = [];                 // { t, person, left, right } for the last 5 s
+
+const video = $('lab-video');
+const canvas = $('lab-overlay');
+const ctx = canvas.getContext('2d');
+
+function fileUrl(path) { return new URL('../vendor/mediapipe/' + path, import.meta.url).href; }
+
+async function loadTracker() {
+  const fileset = {
+    wasmLoaderPath: fileUrl('vision_wasm_internal.js'),
+    wasmBinaryPath: fileUrl('vision_wasm_internal.wasm')
+  };
+  const options = (delegate) => ({
+    baseOptions: { modelAssetPath: fileUrl('pose_landmarker_lite.task'), delegate },
+    runningMode: 'VIDEO',
+    numPoses: 1
+  });
+  try {
+    tracker = await PoseLandmarker.createFromOptions(fileset, options('GPU'));
+    $('lab-engine').textContent = 'Tracking runs on the iPad\'s graphics chip.';
+  } catch (e) {
+    tracker = await PoseLandmarker.createFromOptions(fileset, options('CPU'));
+    $('lab-engine').textContent = 'Tracking runs on the iPad\'s main chip (slower).';
+  }
+}
+
+async function start() {
+  $('lab-start').disabled = true;
+  try {
+    if (!tracker) {
+      $('lab-loading').textContent = 'Loading the tracker (about 17 MB the first time, then it\'s kept on the iPad)…';
+      await loadTracker();
+    }
+    $('lab-loading').textContent = 'Starting the camera…';
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false
+    });
+    video.srcObject = stream;
+    await video.play();
+    $('lab-placeholder').hidden = true;
+    $('lab-stop').hidden = false;
+    running = true;
+    frames = [];
+    requestAnimationFrame(loop);
+  } catch (e) {
+    $('lab-loading').textContent = 'Couldn\'t start: ' + (e.name === 'NotAllowedError'
+      ? 'camera permission was refused. Allow it in Settings → Safari → Camera (or for the app), then try again.'
+      : e.message);
+    rememberError('Camera lab: ' + e.message);
+  } finally {
+    $('lab-start').disabled = false;
+  }
+}
+
+function stop() {
+  running = false;
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  stream = null;
+  video.srcObject = null;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  $('lab-placeholder').hidden = false;
+  $('lab-loading').textContent = '';
+  $('lab-stop').hidden = true;
+}
+
+function seenShare(points, ids) {
+  return ids.every((i) => points[i] && (points[i].visibility ?? 1) >= SEEN);
+}
+
+function loop() {
+  if (!running) return;
+  if (video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+    lastVideoTime = video.currentTime;
+    const now = performance.now();
+    const result = tracker.detectForVideo(video, now);
+    const points = result.landmarks && result.landmarks[0];
+    frames.push({ t: now, person: !!points, left: !!points && seenShare(points, LEFT_FOOT), right: !!points && seenShare(points, RIGHT_FOOT) });
+    frames = frames.filter((f) => now - f.t <= WINDOW_MS);
+    draw(points);
+    showStats(now);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Drawing ---------- */
+
+// Where the video actually sits inside its box (it keeps its shape).
+function videoBox() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const scale = Math.min(w / video.videoWidth, h / video.videoHeight);
+  const vw = video.videoWidth * scale, vh = video.videoHeight * scale;
+  return { x: (w - vw) / 2, y: (h - vh) / 2, w: vw, h: vh };
+}
+
+function draw(points) {
+  const ratio = window.devicePixelRatio || 1;
+  if (canvas.width !== canvas.clientWidth * ratio) {
+    canvas.width = canvas.clientWidth * ratio;
+    canvas.height = canvas.clientHeight * ratio;
+  }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  if (!points) return;
+  const box = videoBox();
+  const at = (p) => [box.x + p.x * box.w, box.y + p.y * box.h];
+  const seen = (p) => (p.visibility ?? 1) >= SEEN;
+
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+  PoseLandmarker.POSE_CONNECTIONS.forEach(({ start, end }) => {
+    const a = points[start], b = points[end];
+    if (!a || !b || !seen(a) || !seen(b) || start < 11 || end < 11) return;   // skip the face
+    const [x1, y1] = at(a), [x2, y2] = at(b);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  });
+  [[LEFT_FOOT, LEFT_COLOUR], [RIGHT_FOOT, RIGHT_COLOUR]].forEach(([ids, colour]) => {
+    ids.forEach((i) => {
+      const p = points[i];
+      if (!p) return;
+      const [x, y] = at(p);
+      ctx.beginPath();
+      ctx.arc(x, y, 9, 0, Math.PI * 2);
+      ctx.fillStyle = seen(p) ? colour : 'rgba(255,255,255,0.25)';
+      ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#08140d'; ctx.stroke();
+    });
+  });
+}
+
+/* ---------- Numbers ---------- */
+
+let lastShown = 0;
+
+function percent(key) {
+  if (!frames.length) return 0;
+  return Math.round(100 * frames.filter((f) => f[key]).length / frames.length);
+}
+
+function showStats(now) {
+  if (now - lastShown < 500) return;   // update twice a second
+  lastShown = now;
+  const span = frames.length > 1 ? (frames[frames.length - 1].t - frames[0].t) / 1000 : 0;
+  const fps = span > 0 ? Math.round((frames.length - 1) / span) : 0;
+  const person = percent('person'), left = percent('left'), right = percent('right');
+  $('stat-person').textContent = person + '%';
+  $('stat-left').textContent = left + '%';
+  $('stat-right').textContent = right + '%';
+  $('stat-fps').textContent = String(fps);
+  let verdict;
+  if (person < 50) verdict = 'Can\'t see him well. Check he\'s in the picture, the lighting, and the stand angle.';
+  else if (Math.min(left, right) >= 80 && fps >= 15) verdict = 'Good: both feet tracked most of the time.';
+  else if (Math.min(left, right) >= 80) verdict = 'Feet tracked well, but checks are slow (' + fps + ' a second). Touch counting needs about 15 or more.';
+  else if (Math.min(left, right) >= 50) verdict = 'Partly: feet are lost some of the time. Try tilting the stand down, or more light.';
+  else verdict = 'Feet are mostly lost. The camera may not see the floor well from here.';
+  $('lab-verdict').textContent = verdict;
+}
+
+/* ---------- Start ---------- */
+
+$('lab-start').addEventListener('click', start);
+$('lab-stop').addEventListener('click', stop);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') stop(); });
+window.addEventListener('pagehide', stop);
+
+parentGate(() => { $('lab').hidden = false; });

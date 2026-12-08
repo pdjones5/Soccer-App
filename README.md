@@ -29,6 +29,7 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
 | `js/metrics.js` | Works out the parent-only numbers from the event log |
 | `js/gate.js` | The parent passcode |
 | `js/data.js` | Backup (save and restore) and delete-all |
+| `camera.html`, `js/camera-lab.js`, `vendor/mediapipe/` | Camera lab: body-tracking test (parent-only) |
 | `js/sync.js`, `js/firebase-config.js`, `firebase/firestore.rules` | Phone sync through Firebase (see below) |
 | `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log), also behind the passcode |
 | `js/app.js` | Shared: offline support, sound on silent, Home Screen detection |
@@ -173,6 +174,22 @@ again" replays them.
 
 Spots: 1 bottom middle, 2 bottom-left, 3 top-left, 4 top-middle,
 5 top-right, 6 bottom-right.
+
+## Camera lab (test)
+
+Parent view → "Camera lab (test)". A parent-only test page: the back camera's
+live picture with a stick figure tracking his body, and how often each foot is
+tracked. It's the first step of the camera work (pose tracking), to see whether
+the stand's position lets the iPad see his feet well enough for touch counting.
+
+- Runs entirely on the iPad. Nothing is recorded, saved or sent, and the page
+  blocks connections to anywhere but this app.
+- Uses **MediaPipe Pose 0.10.35** (Google, Apache 2.0), kept in
+  `vendor/mediapipe/` (about 17 MB). It's the app's only outside code. See
+  `vendor/mediapipe/README.md` for why it's this version (newer versions send
+  usage metrics to Google).
+- The 17 MB loads the first time the lab is opened (with internet), then works
+  offline. The drills never load it.
 
 ## Phone sync (Firebase)
 
