@@ -6,6 +6,11 @@ it hands-free with a timer and spoken cues, and the session ends cleanly.
 
 Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
 
+## Still to do before Christmas
+
+- The on-iPad dry run in `DRY_RUN.md` has **not** been done (skipped on
+  Dec 8, 2026). Do it, and the Christmas Eve clean install, before he gets it.
+
 ## Files
 
 | File | What it does |

@@ -1,5 +1,10 @@
 # Dry run (Stage 5)
 
+> **Status: NOT DONE YET.** Skipped on Dec 8, 2026 to move on to the camera
+> work. Do it before Christmas Eve, together with the clean install (section 6).
+> The optional Firebase key restriction (Google Cloud → Credentials →
+> Websites: `https://pdjones5.github.io/*`) is also not done.
+
 Do this on the real iPad, on the stand, with the mat, from the Home Screen
 icon. About 30 minutes. Write down anything odd (what you did, what
 happened, the version shown at the bottom of the drill list).
