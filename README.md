@@ -4,7 +4,7 @@ An installable web app (PWA) for a soccer footwork training mat. It runs on an
 iPad in landscape. **Current stage: 1 (core loop).** He picks a drill and plays
 it hands-free with a timer and spoken cues, and the session ends cleanly.
 
-Plain HTML, CSS and JavaScript. No build step, no dependencies, no analytics.
+Plain HTML, CSS and JavaScript. No build step, no analytics. One dependency: MediaPipe Pose, used only by the parent-only Camera lab (see below).
 
 ## Still to do before Christmas
 
