@@ -35,6 +35,7 @@
     </div>
 
     <aside class="lab-side">
+      <button class="small" id="lab-stop" hidden>Stop camera</button>
       <h2>How well it can see him</h2>
       <p class="panel-hint">Last 5 seconds. Have him stand on 1 and do toe taps, then a lap of the mat.</p>
       <dl class="lab-stats">
@@ -44,9 +45,27 @@
         <dt>Checks per second</dt><dd id="stat-fps">–</dd>
       </dl>
       <p class="lab-verdict" id="lab-verdict"></p>
-      <p class="panel-hint">Orange dots: his left foot. Blue: his right. If the dots stay on his feet while he moves, touch counting is worth trying next.</p>
+
+      <h2>Touch count</h2>
+      <p class="panel-hint">Tap Reset, then have him do toe taps on 1 while you count out loud. Stop at 20 and compare.</p>
+      <dl class="lab-stats">
+        <dt>Left foot</dt><dd id="count-left">0</dd>
+        <dt>Right foot</dt><dd id="count-right">0</dd>
+        <dt>Total</dt><dd id="count-total">0</dd>
+      </dl>
+      <div class="lab-count-controls">
+        <button class="small" id="count-reset">Reset</button>
+        <label>Sensitivity
+          <select id="count-sensitivity">
+            <option value="low">Low</option>
+            <option value="normal" selected>Normal</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+      </div>
+      <p class="panel-hint">Counting too many? Try Low. Missing touches? Try High.</p>
+      <p class="panel-hint">Orange dots: his left foot. Blue: his right. If the dots stay on his feet while he moves, touch counting has a good chance.</p>
       <p class="panel-hint" id="lab-engine"></p>
-      <button class="small" id="lab-stop" hidden>Stop camera</button>
     </aside>
   </main>
 
@@ -56,6 +75,7 @@
   <script src="js/bests.js"></script>
   <script src="js/data.js"></script>
   <script src="js/gate.js"></script>
+  <script src="js/touch-counter.js"></script>
   <script type="module" src="js/camera-lab.js"></script>
 </body>
 </html>

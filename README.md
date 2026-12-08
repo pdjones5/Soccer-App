@@ -29,7 +29,7 @@ Plain HTML, CSS and JavaScript. No build step, no analytics. One dependency: Med
 | `js/metrics.js` | Works out the parent-only numbers from the event log |
 | `js/gate.js` | The parent passcode |
 | `js/data.js` | Backup (save and restore) and delete-all |
-| `camera.html`, `js/camera-lab.js`, `vendor/mediapipe/` | Camera lab: body-tracking test (parent-only) |
+| `camera.html`, `js/camera-lab.js`, `js/touch-counter.js`, `vendor/mediapipe/` | Camera lab: body-tracking test (parent-only) |
 | `js/sync.js`, `js/firebase-config.js`, `firebase/firestore.rules` | Phone sync through Firebase (see below) |
 | `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log), also behind the passcode |
 | `js/app.js` | Shared: offline support, sound on silent, Home Screen detection |
@@ -188,6 +188,9 @@ the stand's position lets the iPad see his feet well enough for touch counting.
   `vendor/mediapipe/` (about 17 MB). It's the app's only outside code. See
   `vendor/mediapipe/README.md` for why it's this version (newer versions send
   usage metrics to Google).
+- **Touch count**: counts toe taps per foot (a touch = the foot lifts onto the
+  ball and comes back down). Reset, count 20 out loud, compare. If it counts
+  too many or too few, change Sensitivity. Lab only: his drills don't use it yet.
 - The 17 MB loads the first time the lab is opened (with internet), then works
   offline. The drills never load it.
 

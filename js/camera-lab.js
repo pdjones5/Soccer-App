@@ -28,6 +28,9 @@ let stream = null;
 let running = false;
 let lastVideoTime = -1;
 let frames = [];                 // { t, person, left, right } for the last 5 s
+// Touch counting (js/touch-counter.js). His left hip/ankle are 23/27, right 24/28.
+const counters = { left: makeTouchCounter('normal'), right: makeTouchCounter('normal') };
+const LEGS = { left: { hip: 23, ankle: 27, foot: LEFT_FOOT }, right: { hip: 24, ankle: 28, foot: RIGHT_FOOT } };
 
 const video = $('lab-video');
 const canvas = $('lab-overlay');
@@ -72,6 +75,7 @@ async function start() {
     $('lab-stop').hidden = false;
     running = true;
     frames = [];
+    resetCounts();
     requestAnimationFrame(loop);
   } catch (e) {
     $('lab-loading').textContent = 'Couldn\'t start: ' + (e.name === 'NotAllowedError'
@@ -107,10 +111,35 @@ function loop() {
     const points = result.landmarks && result.landmarks[0];
     frames.push({ t: now, person: !!points, left: !!points && seenShare(points, LEFT_FOOT), right: !!points && seenShare(points, RIGHT_FOOT) });
     frames = frames.filter((f) => now - f.t <= WINDOW_MS);
+    countTouches(now, points);
     draw(points);
     showStats(now);
   }
   requestAnimationFrame(loop);
+}
+
+/* ---------- Touch counting ---------- */
+
+function countTouches(now, points) {
+  ['left', 'right'].forEach((side) => {
+    const leg = LEGS[side];
+    if (!points || !seenShare(points, leg.foot.concat([leg.hip]))) { counters[side].lost(); return; }
+    // Work in pixels so up-down and side-to-side are measured the same way.
+    const px = (p) => [p.x * video.videoWidth, p.y * video.videoHeight];
+    const [hx, hy] = px(points[leg.hip]), [ax, ay] = px(points[leg.ankle]);
+    const legLength = Math.hypot(hx - ax, hy - ay);
+    const footY = leg.foot.reduce((sum, i) => sum + px(points[i])[1], 0) / leg.foot.length;
+    counters[side].update(now, footY, legLength);
+  });
+  $('count-left').textContent = String(counters.left.count);
+  $('count-right').textContent = String(counters.right.count);
+  $('count-total').textContent = String(counters.left.count + counters.right.count);
+}
+
+function resetCounts() {
+  counters.left.reset();
+  counters.right.reset();
+  ['count-left', 'count-right', 'count-total'].forEach((id) => { $(id).textContent = '0'; });
 }
 
 /* ---------- Drawing ---------- */
@@ -190,6 +219,11 @@ function showStats(now) {
 
 $('lab-start').addEventListener('click', start);
 $('lab-stop').addEventListener('click', stop);
+$('count-reset').addEventListener('click', resetCounts);
+$('count-sensitivity').addEventListener('change', (e) => {
+  counters.left.setSensitivity(e.target.value);
+  counters.right.setSensitivity(e.target.value);
+});
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') stop(); });
 window.addEventListener('pagehide', stop);
 
