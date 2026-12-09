@@ -1,15 +1,17 @@
 # Soccer-App (Footwork Mat companion)
 
 An installable web app (PWA) for a soccer footwork training mat. It runs on an
-iPad in landscape. **Current stage: 1 (core loop).** He picks a drill and plays
+iPad in landscape. He picks a drill and plays
 it hands-free with a timer and spoken cues, and the session ends cleanly.
 
 Plain HTML, CSS and JavaScript. No build step, no analytics. One dependency: MediaPipe Pose, used only by the parent-only Camera lab (see below).
 
 ## Still to do before Christmas
 
-- The on-iPad dry run in `DRY_RUN.md` has **not** been done (skipped on
-  Dec 8, 2026). Do it, and the Christmas Eve clean install, before he gets it.
+- **`TEST_LIST.md`** is the running list of everything built but not yet
+  tested on the real iPad. The on-iPad dry run in `DRY_RUN.md` has **not**
+  been done (skipped on Dec 8, 2026). Do it, and the Christmas Eve clean
+  install, before he gets it.
 
 ## Files
 
@@ -29,7 +31,7 @@ Plain HTML, CSS and JavaScript. No build step, no analytics. One dependency: Med
 | `js/metrics.js` | Works out the parent-only numbers from the event log |
 | `js/gate.js` | The parent passcode |
 | `js/data.js` | Backup (save and restore) and delete-all |
-| `camera.html`, `js/camera-lab.js`, `js/touch-counter.js`, `vendor/mediapipe/` | Camera lab: body-tracking test (parent-only) |
+| `camera.html`, `js/camera-lab.js`, `js/touch-counter.js`, `js/touch-stats.js`, `vendor/mediapipe/` | Camera lab: body-tracking test (parent-only) |
 | `js/sync.js`, `js/firebase-config.js`, `firebase/firestore.rules` | Phone sync through Firebase (see below) |
 | `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log), also behind the passcode |
 | `js/app.js` | Shared: offline support, sound on silent, Home Screen detection |
@@ -193,6 +195,9 @@ the stand's position lets the iPad see his feet well enough for touch counting.
   and comes back down. Tap Start count: after a 3-second countdown it counts
   until you tap Stop count, so stepping on and off isn't counted. Count 20 out
   loud and compare; change Sensitivity if it's off. Lab only for now.
+- **Balance and tempo** (from the same count): left/right split, touches a
+  second, how even the gaps between touches were, and whether he sped up or
+  slowed down in the second half. Parent information only, never a score.
 - The 17 MB loads the first time the lab is opened (with internet), then works
   offline. The drills never load it.
 

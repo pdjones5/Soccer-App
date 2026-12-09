@@ -126,6 +126,8 @@ function loop() {
 let counting = 'off';            // 'off' | 'countdown' | 'on'
 let countdownTimer = null;
 let atGo = { left: 0, right: 0 };   // counts when Go was said; shown counts start from here
+let touches = [];                // { t, side } since Go, for balance and tempo (js/touch-stats.js)
+let goT = 0, stopT = 0;          // when counting started and stopped
 
 function countTouches(now, points) {
   // Where each foot is: its height in pixels (bigger = lower), or null if unseen.
@@ -144,21 +146,39 @@ function countTouches(now, points) {
     const [hx, hy] = px(points[leg.hip]), [ax, ay] = px(points[leg.ankle]);
     const legLength = Math.hypot(hx - ax, hy - ay);
     const other = side === 'left' ? 'right' : 'left';
-    counters[side].update(now, feet[side], feet[other], legLength);   // keeps "floor level" up to date
+    const touched = counters[side].update(now, feet[side], feet[other], legLength);   // keeps "floor level" up to date
+    if (touched && counting === 'on') touches.push({ t: now, side });
   });
-  if (counting === 'on') showCounts();
+  if (counting === 'on') showCounts(now);
 }
 
-function showCounts() {
+let lastTempoShown = 0;
+
+function showCounts(now) {
   const left = counters.left.count - atGo.left, right = counters.right.count - atGo.right;
   $('count-left').textContent = String(left);
   $('count-right').textContent = String(right);
   $('count-total').textContent = String(left + right);
+  if (now - lastTempoShown >= 500) { lastTempoShown = now; showTempo(now); }   // twice a second
+}
+
+function showTempo(endT) {
+  const lines = touchStatsLines(touchStats(touches, goT, endT));
+  $('tempo-balance').textContent = lines.balance;
+  $('tempo-pace').textContent = lines.pace;
+  $('tempo-rhythm').textContent = lines.rhythm;
+  $('tempo-trend').textContent = lines.trend;
+}
+
+function clearTempo() {
+  touches = [];
+  ['tempo-balance', 'tempo-pace', 'tempo-rhythm', 'tempo-trend'].forEach((id) => { $(id).textContent = '–'; });
 }
 
 function startCount() {
   clearInterval(countdownTimer);
   ['count-left', 'count-right', 'count-total'].forEach((id) => { $(id).textContent = '0'; });
+  clearTempo();
   counting = 'countdown';
   let n = 3;
   $('count-go').textContent = 'Stop count';
@@ -168,6 +188,7 @@ function startCount() {
     if (n > 0) { $('count-state').textContent = 'Counting starts in ' + n + '…'; return; }
     clearInterval(countdownTimer);
     atGo = { left: counters.left.count, right: counters.right.count };
+    goT = performance.now();
     counting = 'on';
     $('count-state').textContent = 'Go! Counting…';
   }, 1000);
@@ -177,6 +198,7 @@ function stopCount() {
   clearInterval(countdownTimer);
   const was = counting;
   counting = 'off';
+  if (was === 'on') { stopT = performance.now(); showTempo(stopT); }
   $('count-go').textContent = 'Start count';
   $('count-state').textContent = was === 'on' ? 'Stopped. Compare with your count.' : '';
 }

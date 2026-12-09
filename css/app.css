@@ -418,6 +418,9 @@ button.danger { background: var(--fail); color: #fff; }
 .lab-count-controls { display: flex; align-items: center; gap: 14px; margin: 6px 0; }
 .lab-count-controls label { display: flex; align-items: center; gap: 8px; color: var(--muted); }
 .lab-count-controls select { font-size: 18px; }
+.lab-tempo { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 16px; margin: 8px 0; }
+.lab-tempo dt { color: var(--muted); }
+.lab-tempo dd { margin: 0; font-weight: 700; }
 .lab-count-state { font-size: 18px; font-weight: 700; color: var(--accent); min-height: 1.4em; margin: 4px 0; }
 /* Narrow screens (a phone held upright): picture on top, numbers below. */
 @media (max-width: 700px) {
