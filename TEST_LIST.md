@@ -29,3 +29,14 @@ over on small natural taps, exact on exaggerated taps.
 - [ ] **Balance and tempo** — during the same runs, check the Balance and
       Tempo lines look believable (see below). Send results: a screenshot after
       one normal and one fast run.
+- [ ] **Auto start and stop** — he stands on 1, tap **Mark spot 1** (a green
+      ring appears). Then:
+      - he steps off, comes back, stands still on 1 → "Started" within about
+        2 seconds;
+      - he does a lap of the mat → it keeps running;
+      - he walks off the mat (stays in view) → ends about 3 s later;
+      - you walk past the side of the mat → it doesn't start;
+      - he fidgets on 1 without standing still → it doesn't start (it should
+        wait until he's still).
+      Send results: anything that started or stopped when it shouldn't, or
+      didn't when it should.

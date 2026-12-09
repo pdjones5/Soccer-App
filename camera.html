@@ -46,6 +46,17 @@
       </dl>
       <p class="lab-verdict" id="lab-verdict"></p>
 
+      <h2>Auto start and stop</h2>
+      <p class="panel-hint">Starts when he stands still on 1 for 1.5 seconds. Stops when he's out of sight, or well off the mat, for 3 seconds. Moving around the mat doesn't stop it.</p>
+      <p class="lab-auto-state" id="auto-state">–</p>
+      <p class="panel-hint" id="auto-last"></p>
+      <div class="lab-count-controls">
+        <button class="small" id="mark-spot" disabled>Mark spot 1</button>
+        <button class="small" id="mark-clear" hidden>Clear mark</button>
+      </div>
+      <p class="panel-hint" id="mark-status"></p>
+      <p class="panel-hint">To mark: have him stand on 1, then tap Mark spot 1.</p>
+
       <h2>Touch count</h2>
       <p class="panel-hint">Have him stand ready on 1. Tap Start count, and on "Go" he does toe taps while you count out loud. Tap Stop count at 20 and compare.</p>
       <dl class="lab-stats">
@@ -87,6 +98,7 @@
   <script src="js/gate.js"></script>
   <script src="js/touch-counter.js"></script>
   <script src="js/touch-stats.js"></script>
+  <script src="js/presence.js"></script>
   <script type="module" src="js/camera-lab.js"></script>
 </body>
 </html>

@@ -75,6 +75,8 @@ async function start() {
     $('lab-stop').hidden = false;
     running = true;
     frames = [];
+    presence.reset();
+    lastResult = '';
     resetCounts();
     requestAnimationFrame(loop);
   } catch (e) {
@@ -113,6 +115,7 @@ function loop() {
     frames.push({ t: now, person: !!points, left: !!points && seenShare(points, LEFT_FOOT), right: !!points && seenShare(points, RIGHT_FOOT) });
     frames = frames.filter((f) => now - f.t <= WINDOW_MS);
     countTouches(now, points);
+    watchPresence(now, points);
     draw(points);
     showStats(now);
   }
@@ -210,6 +213,103 @@ function resetCounts() {
   ['count-left', 'count-right', 'count-total'].forEach((id) => { $(id).textContent = '0'; });
 }
 
+/* ---------- Auto start and stop (js/presence.js) ---------- */
+
+const MARK_KEY = 'footwork.camSpot1';   // where spot 1 is in the picture (0–1 of width/height); iPad only
+const presence = makePresence();
+let lastFeet = null;                    // latest { x, y, leg } in pixels, for "Mark spot 1"
+let lastResult = '';
+
+function loadMark() {
+  try { return JSON.parse(localStorage.getItem(MARK_KEY)); } catch (e) { return null; }
+}
+
+// Midpoint between his feet and his leg length, in pixels; null if a foot or hip is unseen.
+function feetAndLeg(points) {
+  if (!points) return null;
+  const all = LEFT_FOOT.concat(RIGHT_FOOT, [23, 24]);
+  if (!seenShare(points, all)) return null;
+  const px = (i) => ({ x: points[i].x * video.videoWidth, y: points[i].y * video.videoHeight });
+  const feet = LEFT_FOOT.concat(RIGHT_FOOT).map(px);
+  const leg = (Math.hypot(px(23).x - px(27).x, px(23).y - px(27).y) + Math.hypot(px(24).x - px(28).x, px(24).y - px(28).y)) / 2;
+  return {
+    x: feet.reduce((a, p) => a + p.x, 0) / feet.length,
+    y: feet.reduce((a, p) => a + p.y, 0) / feet.length,
+    leg
+  };
+}
+
+function markInPixels() {
+  const m = loadMark();
+  return m && video.videoWidth ? { x: m.x * video.videoWidth, y: m.y * video.videoHeight } : null;
+}
+
+function watchPresence(now, points) {
+  lastFeet = feetAndLeg(points);
+  presence.setMark(markInPixels());
+  const event = presence.update(now, lastFeet ? { x: lastFeet.x, y: lastFeet.y } : null, lastFeet ? lastFeet.leg : 0);
+  if (event === 'end') {
+    lastResult = 'Last one: started, then ended after ' + clock(presence.endedAt - presence.startedAt) + ' (he left).';
+  }
+  $('mark-spot').disabled = !lastFeet;
+  showPresence(now);
+}
+
+function clock(ms) {
+  const sec = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+}
+
+function showPresence(now) {
+  const state = presence.state;
+  let text;
+  if (state === 'running') text = 'Started · ' + clock(now - presence.startedAt);
+  else if (state === 'holding') text = 'He\'s in position. Starting when he\'s still…';
+  else text = presence.mark ? 'Waiting: stand on 1 and keep still.' : 'Waiting: stand still anywhere in view.';
+  $('auto-state').textContent = text;
+  $('auto-state').classList.toggle('running', state === 'running');
+  $('auto-last').textContent = lastResult;
+}
+
+function showMarkStatus() {
+  const marked = !!loadMark();
+  $('mark-status').textContent = marked
+    ? 'Spot 1 is marked (green ring). Re-mark it if the stand moves.'
+    : 'Spot 1 isn\'t marked: it starts when he\'s still anywhere, and only stops when he\'s out of sight.';
+  $('mark-clear').hidden = !marked;
+}
+
+function markSpot() {
+  if (!lastFeet) return;
+  localStorage.setItem(MARK_KEY, JSON.stringify({ x: lastFeet.x / video.videoWidth, y: lastFeet.y / video.videoHeight }));
+  presence.reset();
+  lastResult = '';
+  showMarkStatus();
+}
+
+function clearMark() {
+  localStorage.removeItem(MARK_KEY);
+  presence.reset();
+  lastResult = '';
+  showMarkStatus();
+}
+
+// Green ring where spot 1 was marked: "on the spot" is inside it.
+function drawMark() {
+  const m = loadMark();
+  if (!m || !video.videoWidth) return;
+  const box = videoBox();
+  const leg = lastFeet ? lastFeet.leg : video.videoHeight * 0.25;
+  const r = PRESENCE.ON_SPOT * leg * (box.w / video.videoWidth);
+  ctx.beginPath();
+  ctx.ellipse(box.x + m.x * box.w, box.y + m.y * box.h, r, r * 0.5, 0, 0, Math.PI * 2);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = presence.state === 'running' ? '#7be0a0' : 'rgba(123,224,160,0.6)';
+  ctx.setLineDash([8, 6]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
 /* ---------- Drawing ---------- */
 
 // Where the video actually sits inside its box (it keeps its shape).
@@ -228,6 +328,7 @@ function draw(points) {
   }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+  drawMark();
   if (!points) return;
   const box = videoBox();
   const at = (p) => [box.x + p.x * box.w, box.y + p.y * box.h];
@@ -287,6 +388,9 @@ function showStats(now) {
 
 $('lab-start').addEventListener('click', start);
 $('lab-stop').addEventListener('click', stop);
+$('mark-spot').addEventListener('click', markSpot);
+$('mark-clear').addEventListener('click', clearMark);
+showMarkStatus();
 $('count-go').addEventListener('click', () => { if (counting === 'off') startCount(); else stopCount(); });
 $('count-sensitivity').addEventListener('change', (e) => {
   counters.left.setSensitivity(e.target.value);
