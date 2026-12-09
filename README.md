@@ -31,7 +31,7 @@ Plain HTML, CSS and JavaScript. No build step, no analytics. One dependency: Med
 | `js/metrics.js` | Works out the parent-only numbers from the event log |
 | `js/gate.js` | The parent passcode |
 | `js/data.js` | Backup (save and restore) and delete-all |
-| `camera.html`, `js/camera-lab.js`, `js/touch-counter.js`, `js/touch-stats.js`, `js/presence.js`, `vendor/mediapipe/` | Camera lab: body-tracking test (parent-only) |
+| `camera.html`, `js/camera-lab.js`, `js/touch-counter.js`, `js/touch-stats.js`, `js/presence.js`, `js/reps.js`, `vendor/mediapipe/` | Camera lab: body-tracking test (parent-only) |
 | `js/sync.js`, `js/firebase-config.js`, `firebase/firestore.rules` | Phone sync through Firebase (see below) |
 | `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log), also behind the passcode |
 | `js/app.js` | Shared: offline support, sound on silent, Home Screen detection |
@@ -190,11 +190,18 @@ the stand's position lets the iPad see his feet well enough for touch counting.
   `vendor/mediapipe/` (about 17 MB). It's the app's only outside code. See
   `vendor/mediapipe/README.md` for why it's this version (newer versions send
   usage metrics to Google).
+- **Mat spots**: have him stand on each spot in turn and tap its number
+  (1–6). This tells the camera where the spots are in its picture; it's saved
+  on the iPad only. Re-mark if the stand moves.
 - **Auto start and stop**: shows "Started" (with a timer) once he stands
   still on spot 1 for 1.5 s, and ends when he's out of sight or well off the
-  mat for 3 s. "Mark spot 1" (tap while he stands on 1) saves where spot 1 is
-  in the picture, on the iPad only; re-mark if the stand moves. Without a mark
-  it starts anywhere and only stops when he's out of sight. Lab only for now.
+  mat for 3 s. Without spot 1 marked it starts anywhere and only stops when
+  he's out of sight. Lab only for now.
+- **Rep count**: pick a drill that travels a route (10 drills; the route
+  comes from its `diagram.routes` in drills.json, e.g. 1 → 4 → 1). It shows
+  the spot he's on, his trail of spots, and reps. A rep counts only if every
+  spot of the route was seen; the trail shows what was missed. Needs the
+  spots marked. Lab only for now.
 - **Touch count**: counts toe taps per foot. A touch = the foot lifts onto the
   ball (above the floor and above his other foot, so little hops don't count)
   and comes back down. Tap Start count: after a 3-second countdown it counts

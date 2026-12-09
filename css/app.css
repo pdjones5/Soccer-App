@@ -421,6 +421,10 @@ button.danger { background: var(--fail); color: #fff; }
 .lab-tempo { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 16px; margin: 8px 0; }
 .lab-tempo dt { color: var(--muted); }
 .lab-tempo dd { margin: 0; font-weight: 700; }
+.mark-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.mark-buttons button[data-spot] { min-width: 44px; }
+.mark-buttons button.marked { background: #2f7a4f; color: #fff; }
+#rep-drill { font-size: 16px; max-width: 170px; }
 .lab-auto-state { font-size: 20px; font-weight: 800; margin: 6px 0; color: var(--muted); }
 .lab-auto-state.running { color: var(--accent); }
 .lab-count-state { font-size: 18px; font-weight: 700; color: var(--accent); min-height: 1.4em; margin: 4px 0; }

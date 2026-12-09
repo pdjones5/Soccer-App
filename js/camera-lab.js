@@ -91,6 +91,7 @@ async function start() {
 
 function stop() {
   running = false;
+  if (repCounter) toggleReps();
   stopCount();
   if (stream) stream.getTracks().forEach((t) => t.stop());
   stream = null;
@@ -116,6 +117,7 @@ function loop() {
     frames = frames.filter((f) => now - f.t <= WINDOW_MS);
     countTouches(now, points);
     watchPresence(now, points);
+    watchSpots();
     draw(points);
     showStats(now);
   }
@@ -215,13 +217,24 @@ function resetCounts() {
 
 /* ---------- Auto start and stop (js/presence.js) ---------- */
 
-const MARK_KEY = 'footwork.camSpot1';   // where spot 1 is in the picture (0–1 of width/height); iPad only
+// Where each mat spot is in the picture: { '1': { x, y, leg }, ... } as shares
+// (0–1) of the picture's width/height. Saved on this iPad only.
+const SPOTS_KEY = 'footwork.camSpots';
 const presence = makePresence();
 let lastFeet = null;                    // latest { x, y, leg } in pixels, for "Mark spot 1"
 let lastResult = '';
 
-function loadMark() {
-  try { return JSON.parse(localStorage.getItem(MARK_KEY)); } catch (e) { return null; }
+function loadSpots() {
+  try { return JSON.parse(localStorage.getItem(SPOTS_KEY)) || {}; } catch (e) { return {}; }
+}
+function loadMark() { return loadSpots()['1'] || null; }
+
+// Marked spots in pixels, for the spot tracker.
+function spotsInPixels() {
+  const out = {};
+  if (!video.videoWidth) return out;
+  Object.entries(loadSpots()).forEach(([n, p]) => { out[n] = { x: p.x * video.videoWidth, y: p.y * video.videoHeight }; });
+  return out;
 }
 
 // Midpoint between his feet and his leg length, in pixels; null if a foot or hip is unseen.
@@ -251,7 +264,7 @@ function watchPresence(now, points) {
   if (event === 'end') {
     lastResult = 'Last one: started, then ended after ' + clock(presence.endedAt - presence.startedAt) + ' (he left).';
   }
-  $('mark-spot').disabled = !lastFeet;
+  document.querySelectorAll('.mark-buttons button').forEach((b) => { b.disabled = !lastFeet; });
   showPresence(now);
 }
 
@@ -272,42 +285,104 @@ function showPresence(now) {
 }
 
 function showMarkStatus() {
-  const marked = !!loadMark();
-  $('mark-status').textContent = marked
-    ? 'Spot 1 is marked (green ring). Re-mark it if the stand moves.'
-    : 'Spot 1 isn\'t marked: it starts when he\'s still anywhere, and only stops when he\'s out of sight.';
-  $('mark-clear').hidden = !marked;
+  const spots = loadSpots();
+  const marked = Object.keys(spots).sort();
+  document.querySelectorAll('.mark-buttons button').forEach((b) => {
+    b.classList.toggle('marked', !!spots[b.dataset.spot]);
+  });
+  $('mark-status').textContent = !marked.length
+    ? 'No spots marked: auto start works anywhere he stands still, and only stops when he\'s out of sight. Rep counting needs the spots marked.'
+    : 'Marked: ' + marked.join(', ') + (marked.length < 6 ? '. Mark the rest for rep counting.' : '. Re-mark them if the stand moves.');
+  $('mark-clear').hidden = !marked.length;
 }
 
-function markSpot() {
+function markSpot(n) {
   if (!lastFeet) return;
-  localStorage.setItem(MARK_KEY, JSON.stringify({ x: lastFeet.x / video.videoWidth, y: lastFeet.y / video.videoHeight }));
+  const spots = loadSpots();
+  spots[n] = { x: lastFeet.x / video.videoWidth, y: lastFeet.y / video.videoHeight, leg: lastFeet.leg / video.videoHeight };
+  localStorage.setItem(SPOTS_KEY, JSON.stringify(spots));
+  if (n === '1') { presence.reset(); lastResult = ''; }
+  showMarkStatus();
+}
+
+function clearMarks() {
+  localStorage.removeItem(SPOTS_KEY);
   presence.reset();
   lastResult = '';
   showMarkStatus();
 }
 
-function clearMark() {
-  localStorage.removeItem(MARK_KEY);
-  presence.reset();
-  lastResult = '';
-  showMarkStatus();
-}
-
-// Green ring where spot 1 was marked: "on the spot" is inside it.
+// A dashed green ring and number on each marked spot: "on the spot" is inside it.
 function drawMark() {
-  const m = loadMark();
-  if (!m || !video.videoWidth) return;
+  if (!video.videoWidth) return;
   const box = videoBox();
-  const leg = lastFeet ? lastFeet.leg : video.videoHeight * 0.25;
-  const r = PRESENCE.ON_SPOT * leg * (box.w / video.videoWidth);
-  ctx.beginPath();
-  ctx.ellipse(box.x + m.x * box.w, box.y + m.y * box.h, r, r * 0.5, 0, 0, Math.PI * 2);
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = presence.state === 'running' ? '#7be0a0' : 'rgba(123,224,160,0.6)';
-  ctx.setLineDash([8, 6]);
-  ctx.stroke();
-  ctx.setLineDash([]);
+  const scale = box.w / video.videoWidth;
+  Object.entries(loadSpots()).forEach(([n, m]) => {
+    const r = SPOT_TRACK.ENTER * (m.leg || 0.25) * video.videoHeight * scale;
+    const x = box.x + m.x * box.w, y = box.y + m.y * box.h;
+    const lit = (n === '1' && presence.state === 'running') || spotTracker.current === Number(n);
+    ctx.beginPath();
+    ctx.ellipse(x, y, r, r * 0.5, 0, 0, Math.PI * 2);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = lit ? '#7be0a0' : 'rgba(123,224,160,0.55)';
+    ctx.setLineDash([8, 6]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = 'bold 20px system-ui, sans-serif';
+    ctx.fillStyle = lit ? '#7be0a0' : 'rgba(123,224,160,0.8)';
+    ctx.textAlign = 'center';
+    ctx.fillText(n, x, y - r * 0.5 - 6);
+  });
+}
+
+/* ---------- Rep counting (js/reps.js) ---------- */
+
+const spotTracker = makeSpotTracker();
+let repDrills = [];              // drills with a route he travels
+let repCounter = null;           // set while counting reps
+let repDrill = null;
+
+async function loadRepDrills() {
+  try {
+    const data = await (await fetch('drills.json')).json();
+    repDrills = data.drills.filter((d) => countableRoutes(d));
+  } catch (e) { repDrills = []; }
+  $('rep-drill').innerHTML = repDrills.map((d) => '<option value="' + d.id + '">' + d.name + '</option>').join('');
+  showRoute();
+}
+
+function showRoute() {
+  repDrill = repDrills.find((d) => d.id === $('rep-drill').value) || null;
+  $('rep-route').textContent = repDrill
+    ? 'One rep = ' + countableRoutes(repDrill).map((r) => r.join(' → ')).join('  or  ')
+    : '';
+}
+
+function watchSpots() {
+  spotTracker.setSpots(spotsInPixels());
+  const arrived = spotTracker.update(lastFeet ? { x: lastFeet.x, y: lastFeet.y } : null, lastFeet ? lastFeet.leg : 0);
+  $('rep-spot').textContent = spotTracker.current === null ? '–' : String(spotTracker.current);
+  if (arrived !== null && repCounter) {
+    repCounter.visit(arrived);
+    $('rep-count').textContent = String(repCounter.reps);
+    $('rep-trail').textContent = repCounter.trail.slice(-14).join(' ');
+  }
+}
+
+function toggleReps() {
+  if (repCounter) {
+    repCounter = null;
+    $('rep-go').textContent = 'Start reps';
+    $('rep-drill').disabled = false;
+    return;
+  }
+  if (!repDrill) return;
+  repCounter = makeRepCounter(countableRoutes(repDrill));
+  if (spotTracker.current !== null) repCounter.visit(spotTracker.current);   // he usually starts on 1
+  $('rep-count').textContent = '0';
+  $('rep-trail').textContent = repCounter.trail.join(' ') || '–';
+  $('rep-go').textContent = 'Stop reps';
+  $('rep-drill').disabled = true;
 }
 
 /* ---------- Drawing ---------- */
@@ -388,8 +463,11 @@ function showStats(now) {
 
 $('lab-start').addEventListener('click', start);
 $('lab-stop').addEventListener('click', stop);
-$('mark-spot').addEventListener('click', markSpot);
-$('mark-clear').addEventListener('click', clearMark);
+document.querySelectorAll('.mark-buttons button').forEach((b) => b.addEventListener('click', () => markSpot(b.dataset.spot)));
+$('mark-clear').addEventListener('click', clearMarks);
+$('rep-drill').addEventListener('change', showRoute);
+$('rep-go').addEventListener('click', toggleReps);
+loadRepDrills();
 showMarkStatus();
 $('count-go').addEventListener('click', () => { if (counting === 'off') startCount(); else stopCount(); });
 $('count-sensitivity').addEventListener('change', (e) => {

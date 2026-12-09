@@ -29,8 +29,10 @@ over on small natural taps, exact on exaggerated taps.
 - [ ] **Balance and tempo** — during the same runs, check the Balance and
       Tempo lines look believable (see below). Send results: a screenshot after
       one normal and one fast run.
-- [ ] **Auto start and stop** — he stands on 1, tap **Mark spot 1** (a green
-      ring appears). Then:
+- [ ] **Mark the mat spots** — he stands on each spot 1–6 in turn, tap its
+      number. Six green rings should sit on the six spots. Send results: a
+      screenshot.
+- [ ] **Auto start and stop** — with spot 1 marked:
       - he steps off, comes back, stands still on 1 → "Started" within about
         2 seconds;
       - he does a lap of the mat → it keeps running;
@@ -40,3 +42,8 @@ over on small natural taps, exact on exaggerated taps.
         wait until he's still).
       Send results: anything that started or stopped when it shouldn't, or
       didn't when it should.
+- [ ] **Rep count** — Rep count → pick **One-Foot Out and Back** (1 → 4 → 1),
+      Start reps, he does 5 out-and-backs. Then **One-Foot Lap** (a full lap
+      1 → 6 → 1), 3 laps. Watch "On spot" change as he reaches each spot.
+      Send results: reps counted vs. done, and the Trail line if a rep was
+      missed (it shows which spot wasn't seen).
