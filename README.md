@@ -8,8 +8,9 @@ Plain HTML, CSS and JavaScript. No build step, no analytics. One dependency: Med
 
 ## Still to do before Christmas
 
-- **`TEST_LIST.md`** is the running list of everything built but not yet
-  tested on the real iPad. The on-iPad dry run in `DRY_RUN.md` has **not**
+- **Parent → Test list** (`tests.html`, `js/tests.js`) is the running list of
+  everything built but not yet tested on the real iPad, with places to note
+  results and a "Copy results" button. The on-iPad dry run in `DRY_RUN.md` has **not**
   been done (skipped on Dec 8, 2026). Do it, and the Christmas Eve clean
   install, before he gets it.
 
@@ -31,6 +32,7 @@ Plain HTML, CSS and JavaScript. No build step, no analytics. One dependency: Med
 | `js/metrics.js` | Works out the parent-only numbers from the event log |
 | `js/gate.js` | The parent passcode |
 | `js/data.js` | Backup (save and restore) and delete-all |
+| `tests.html`, `js/tests.js` | Test list: untested items, results kept on that device, copy to share |
 | `camera.html`, `js/camera-lab.js`, `js/touch-counter.js`, `js/touch-stats.js`, `js/presence.js`, `js/reps.js`, `vendor/mediapipe/` | Camera lab: body-tracking test (parent-only) |
 | `js/sync.js`, `js/firebase-config.js`, `firebase/firestore.rules` | Phone sync through Firebase (see below) |
 | `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log), also behind the passcode |

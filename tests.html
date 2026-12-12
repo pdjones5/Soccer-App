@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1f17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Footwork">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <title>Test list · Footwork Mat</title>
+</head>
+<body class="tests-body">
+  <header class="topbar">
+    <a class="back" href="parent.html">‹ Parent view</a>
+    <h1>Test list</h1>
+    <span class="status-line">Saved on this device only</span>
+  </header>
+
+  <main class="tests-page" id="tests-page" hidden>
+    <p class="panel-hint">Everything built but not yet tried on the real iPad. Keep this open on your phone while the iPad does the test. Tap Works or Problem for each, write down any numbers, then Copy results and paste them into the chat with Claude.</p>
+
+    <!-- Filled in by js/tests.js -->
+    <div id="tests"></div>
+
+    <section class="tests-actions">
+      <button id="tests-copy">Copy results</button>
+      <button id="tests-share" class="small">Share…</button>
+      <button id="tests-clear" class="small">Clear answers</button>
+      <p class="gate-message" id="tests-message" aria-live="polite"></p>
+      <textarea id="tests-text" rows="10" hidden readonly></textarea>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/events.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/bests.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/gate.js"></script>
+  <script src="js/tests.js"></script>
+</body>
+</html>

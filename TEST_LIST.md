@@ -1,10 +1,12 @@
-# Test list (running)
+# Test list
 
-Things that are built but **not yet tested on the real iPad**. New items are
-added at the end of each step. Tick them off (`[x]`) as you go, and send
-Claude the results for anything marked "send results".
+**The list now lives in the app: Parent → Test list** (`tests.html`; the tests
+themselves are in `js/tests.js`). Open it on your phone while the iPad does the
+test, tap Works / Problem, note any numbers, then "Copy results" and paste them
+into the chat with Claude. Answers are saved on that device only.
 
-Last updated: Dec 9, 2026.
+Claude adds new tests to `js/tests.js` at each step. The list below is a
+snapshot for reference.
 
 ## Before Christmas Eve (must do)
 

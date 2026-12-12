@@ -5,6 +5,9 @@
 > The optional Firebase key restriction (Google Cloud → Credentials →
 > Websites: `https://pdjones5.github.io/*`) is also not done.
 
+This checklist is also in the app (Parent → Test list), where you can tick
+items off on your phone and copy the results.
+
 Do this on the real iPad, on the stand, with the mat, from the Home Screen
 icon. About 30 minutes. Write down anything odd (what you did, what
 happened, the version shown at the bottom of the drill list).
