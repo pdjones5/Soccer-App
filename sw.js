@@ -17,7 +17,7 @@
   whenever there's internet. So after you edit drills.json and push, the
   change shows up the next time the app is opened. No version bump needed.
 */
-const VERSION = 'camera-6';
+const VERSION = 'camera-7';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [

@@ -190,6 +190,11 @@ the stand's position lets the iPad see his feet well enough for touch counting.
   `vendor/mediapipe/` (about 17 MB). It's the app's only outside code. See
   `vendor/mediapipe/README.md` for why it's this version (newer versions send
   usage metrics to Google).
+- **Camera: Back / Front**: Back is the one drills use. Front is for setting
+  up: turn the iPad round so the screen faces the mat and you can see yourself
+  (shown like a mirror). It's a guide only, since the front camera sits
+  elsewhere and sees a different view; finish with Back. Each camera keeps
+  its own spot marks.
 - **Mat spots**: have him stand on each spot in turn and tap its number
   (1–6). This tells the camera where the spots are in its picture; it's saved
   on the iPad only. Re-mark if the stand moves.

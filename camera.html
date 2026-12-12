@@ -35,7 +35,16 @@
     </div>
 
     <aside class="lab-side">
-      <button class="small" id="lab-stop" hidden>Stop camera</button>
+      <div class="lab-count-controls">
+        <label>Camera
+          <select id="lab-camera">
+            <option value="environment" selected>Back (for drills)</option>
+            <option value="user">Front (to see the screen)</option>
+          </select>
+        </label>
+        <button class="small" id="lab-stop" hidden>Stop camera</button>
+      </div>
+      <p class="panel-hint">Front camera: turn the iPad round so the screen faces the mat, to see yourself while you find the angle. It's a guide only: the back camera sits elsewhere and sees a different view, so finish with Back. Each camera keeps its own spot marks.</p>
       <h2>How well it can see him</h2>
       <p class="panel-hint">Last 5 seconds. Have him stand on 1 and do toe taps, then a lap of the mat.</p>
       <dl class="lab-stats">

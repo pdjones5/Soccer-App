@@ -20,6 +20,10 @@ Tested so far on the **phone, held upright** only (Dec 8):
 tracking 100% both feet at 59 checks a second; touch count on Normal was 1
 over on small natural taps, exact on exaggerated taps.
 
+- [ ] **Find the stand angle with the front camera** — Camera → Front, turn
+      the iPad so the screen faces the mat, and adjust until his whole body
+      and all six spots are in the picture. Then turn it back, Camera → Back,
+      and check the same with the back camera (that's what drills use).
 - [ ] **Tracking on the iPad on its stand** — first open downloads ~17 MB
       (Wi-Fi), allow the camera. Dots stay on his feet, including at spots 3
       and 5. Send results: the three percentages and checks per second.

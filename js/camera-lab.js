@@ -57,6 +57,15 @@ async function loadTracker() {
   }
 }
 
+// Which camera: 'environment' (back, for drills) or 'user' (front, so you can
+// see yourself on the screen while finding the right stand angle).
+function facing() { return $('lab-camera').value; }
+
+async function switchCamera() {
+  showMarkStatus();
+  if (running) { stop(); await start(); }
+}
+
 async function start() {
   $('lab-start').disabled = true;
   try {
@@ -66,10 +75,11 @@ async function start() {
     }
     $('lab-loading').textContent = 'Starting the camera…';
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      video: { facingMode: { ideal: facing() }, width: { ideal: 1280 }, height: { ideal: 720 } },
       audio: false
     });
     video.srcObject = stream;
+    $('lab').classList.toggle('front-camera', facing() === 'user');
     await video.play();
     $('lab-placeholder').hidden = true;
     $('lab-stop').hidden = false;
@@ -219,13 +229,14 @@ function resetCounts() {
 
 // Where each mat spot is in the picture: { '1': { x, y, leg }, ... } as shares
 // (0–1) of the picture's width/height. Saved on this iPad only.
-const SPOTS_KEY = 'footwork.camSpots';
+// The two cameras see the mat differently, so each keeps its own marks.
+const spotsKey = () => 'footwork.camSpots' + (facing() === 'user' ? '.front' : '');
 const presence = makePresence();
 let lastFeet = null;                    // latest { x, y, leg } in pixels, for "Mark spot 1"
 let lastResult = '';
 
 function loadSpots() {
-  try { return JSON.parse(localStorage.getItem(SPOTS_KEY)) || {}; } catch (e) { return {}; }
+  try { return JSON.parse(localStorage.getItem(spotsKey())) || {}; } catch (e) { return {}; }
 }
 function loadMark() { return loadSpots()['1'] || null; }
 
@@ -300,13 +311,13 @@ function markSpot(n) {
   if (!lastFeet) return;
   const spots = loadSpots();
   spots[n] = { x: lastFeet.x / video.videoWidth, y: lastFeet.y / video.videoHeight, leg: lastFeet.leg / video.videoHeight };
-  localStorage.setItem(SPOTS_KEY, JSON.stringify(spots));
+  localStorage.setItem(spotsKey(), JSON.stringify(spots));
   if (n === '1') { presence.reset(); lastResult = ''; }
   showMarkStatus();
 }
 
 function clearMarks() {
-  localStorage.removeItem(SPOTS_KEY);
+  localStorage.removeItem(spotsKey());
   presence.reset();
   lastResult = '';
   showMarkStatus();
@@ -331,7 +342,11 @@ function drawMark() {
     ctx.font = 'bold 20px system-ui, sans-serif';
     ctx.fillStyle = lit ? '#7be0a0' : 'rgba(123,224,160,0.8)';
     ctx.textAlign = 'center';
-    ctx.fillText(n, x, y - r * 0.5 - 6);
+    ctx.save();
+    ctx.translate(x, y - r * 0.5 - 6);
+    if (facing() === 'user') ctx.scale(-1, 1);   // the picture is mirrored; keep numbers readable
+    ctx.fillText(n, 0, 0);
+    ctx.restore();
   });
 }
 
@@ -463,6 +478,7 @@ function showStats(now) {
 
 $('lab-start').addEventListener('click', start);
 $('lab-stop').addEventListener('click', stop);
+$('lab-camera').addEventListener('change', switchCamera);
 document.querySelectorAll('.mark-buttons button').forEach((b) => b.addEventListener('click', () => markSpot(b.dataset.spot)));
 $('mark-clear').addEventListener('click', clearMarks);
 $('rep-drill').addEventListener('change', showRoute);
