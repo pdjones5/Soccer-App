@@ -17,7 +17,7 @@
   whenever there's internet. So after you edit drills.json and push, the
   change shows up the next time the app is opened. No version bump needed.
 */
-const VERSION = 'stripes-1';
+const VERSION = 'stripes-2';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [
@@ -49,10 +49,10 @@ const ASSETS = [
   'drills.json',
   'audio/voice/clips.json',
   'audio/whistle.wav',
-  'icons/icon-180.png',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/icon-maskable-512.png'
+  'icons/icon-180-stripes.png',
+  'icons/icon-192-stripes.png',
+  'icons/icon-512-stripes.png',
+  'icons/icon-maskable-512-stripes.png'
 ];
 
 // Always download fresh copies when saving a new version. Without this, the
