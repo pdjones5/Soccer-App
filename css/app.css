@@ -1,12 +1,16 @@
-/* Footwork Mat — Stage 0 styles. Landscape iPad first, dark and high-contrast. */
+/* Footwork Mat styles. Landscape iPad first, high-contrast.
+   Colours: black and white, with black-and-white stripes as trim (his
+   favourite team's colours). Only colours that mean something stay:
+   left foot orange, right foot blue, pass/fail, and the mat's own colours. */
 
 :root {
-  --bg: #0f1f17;
-  --panel: #182e22;
-  --line: #2c4a39;
-  --text: #f2f7f3;
-  --muted: #a9c2b2;
-  --accent: #7ee0a1;
+  --bg: #000000;
+  --panel: #161616;
+  --line: #3a3a3a;
+  --text: #ffffff;
+  --muted: #bdbdbd;
+  --accent: #ffffff;
+  --stripes: repeating-linear-gradient(90deg, #ffffff 0 22px, #000000 22px 44px);
   --pass: #2fbf6b;
   --fail: #e5484d;
   --check: #f5b83d;
@@ -29,6 +33,19 @@ html, body {
   touch-action: manipulation;        /* no double-tap zoom */
 }
 
+/* Striped band along the top of every screen (laid over the top edge, so it
+   doesn't push full-screen views down). */
+body::before {
+  content: '';
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 0; right: 0;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, #ffffff 0 8px, #000000 8px 16px);
+  z-index: 50;
+  pointer-events: none;
+}
+
 body {
   /* keep clear of the iPad's rounded corners / status bar */
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -41,7 +58,7 @@ button, .big-button {
   border-radius: 12px;
   border: 0;
   background: var(--accent);
-  color: #08140d;
+  color: #000000;
   font-weight: 700;
   cursor: pointer;
   text-decoration: none;
@@ -131,7 +148,7 @@ button.small { min-height: 40px; padding: 6px 14px; background: var(--line); col
 .live { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--accent); }
 .card .run { margin-top: auto; align-self: flex-start; }
 
-.question { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; background: #2a2614; }
+.question { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; background: #222222; }
 .question[hidden] { display: none; }
 .question p { width: 100%; font-weight: 700; }
 .question .yes { background: var(--pass); color: #fff; }
@@ -143,7 +160,7 @@ button.small { min-height: 40px; padding: 6px 14px; background: var(--line); col
 .badge.s-fail    { background: var(--fail); color: #fff; }
 .badge.s-check   { background: var(--check); color: #1d1500; }
 .badge.s-waiting { background: var(--waiting); color: #041726; }
-.badge.s-running { background: var(--accent); color: #08140d; }
+.badge.s-running { background: var(--accent); color: #000000; }
 .chip.s-pass    { border-color: var(--pass); }
 .chip.s-pass .chip-status { color: var(--pass); }
 .chip.s-fail    { border-color: var(--fail); }
@@ -215,7 +232,7 @@ button.small { min-height: 40px; padding: 6px 14px; background: var(--line); col
 :root {
   --right: #5aa9e6;    /* right foot = blue  */
   --left: #f29b4b;     /* left foot  = orange */
-  --both: #7ee0a1;     /* both feet  = green */
+  --both: #ffffff;     /* both feet  = white */
 }
 
 .view { min-height: 100vh; padding: 16px 24px 24px; }
@@ -261,7 +278,7 @@ button.small { min-height: 40px; padding: 6px 14px; background: var(--line); col
 .run { position: relative; display: flex; flex-direction: column; padding-bottom: 110px; }
 .run-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 .run-drill { font-size: 22px; color: var(--muted); font-weight: 600; }
-.side-label { font-size: 34px; font-weight: 800; padding: 6px 22px; border-radius: 14px; color: #08140d; }
+.side-label { font-size: 34px; font-weight: 800; padding: 6px 22px; border-radius: 14px; color: #000000; }
 .side-right { background: var(--right); }
 .side-left { background: var(--left); }
 .side-both { background: var(--both); }
@@ -289,7 +306,7 @@ button.small { min-height: 40px; padding: 6px 14px; background: var(--line); col
 }
 .pause-button[hidden] { display: none; }
 .paused {
-  position: absolute; inset: 0; background: rgba(15, 31, 23, 0.96);
+  position: absolute; inset: 0; background: rgba(0, 0, 0, 0.96);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
 }
 .paused[hidden] { display: none; }
@@ -316,8 +333,8 @@ button.small { min-height: 40px; padding: 6px 14px; background: var(--line); col
 
 .routine-button {
   display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%;
-  padding: 18px 22px; margin: 4px 0 10px; text-align: left;
-  background: var(--panel); color: var(--text);
+  padding: 18px 22px 18px 92px; margin: 4px 0 10px; text-align: left;
+  background: var(--stripes) left / 66px 100% no-repeat, var(--panel); color: var(--text);
   border: 2px solid var(--accent); border-radius: 16px; font-weight: 400;
 }
 .routine-button .drill-name { font-size: 28px; }
@@ -425,7 +442,7 @@ button.danger { background: var(--fail); color: #fff; }
 .front-camera .lab-view video, .front-camera .lab-view canvas { transform: scaleX(-1); }
 .mark-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 .mark-buttons button[data-spot] { min-width: 44px; }
-.mark-buttons button.marked { background: #2f7a4f; color: #fff; }
+.mark-buttons button.marked { background: #ffffff; color: #000000; }
 #rep-drill { font-size: 16px; max-width: 170px; }
 .lab-auto-state { font-size: 20px; font-weight: 800; margin: 6px 0; color: var(--muted); }
 .lab-auto-state.running { color: var(--accent); }

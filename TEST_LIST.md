@@ -36,7 +36,7 @@ over on small natural taps, exact on exaggerated taps.
       Tempo lines look believable (see below). Send results: a screenshot after
       one normal and one fast run.
 - [ ] **Mark the mat spots** — he stands on each spot 1–6 in turn, tap its
-      number. Six green rings should sit on the six spots. Send results: a
+      number. Six white rings should sit on the six spots. Send results: a
       screenshot.
 - [ ] **Auto start and stop** — with spot 1 marked:
       - he steps off, comes back, stands still on 1 → "Started" within about

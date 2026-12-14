@@ -323,7 +323,7 @@ function clearMarks() {
   showMarkStatus();
 }
 
-// A dashed green ring and number on each marked spot: "on the spot" is inside it.
+// A dashed white ring and number on each marked spot: "on the spot" is inside it.
 function drawMark() {
   if (!video.videoWidth) return;
   const box = videoBox();
@@ -335,12 +335,12 @@ function drawMark() {
     ctx.beginPath();
     ctx.ellipse(x, y, r, r * 0.5, 0, 0, Math.PI * 2);
     ctx.lineWidth = 3;
-    ctx.strokeStyle = lit ? '#7be0a0' : 'rgba(123,224,160,0.55)';
+    ctx.strokeStyle = lit ? '#ffffff' : 'rgba(255,255,255,0.55)';
     ctx.setLineDash([8, 6]);
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.font = 'bold 20px system-ui, sans-serif';
-    ctx.fillStyle = lit ? '#7be0a0' : 'rgba(123,224,160,0.8)';
+    ctx.fillStyle = lit ? '#ffffff' : 'rgba(255,255,255,0.8)';
     ctx.textAlign = 'center';
     ctx.save();
     ctx.translate(x, y - r * 0.5 - 6);
@@ -441,7 +441,7 @@ function draw(points) {
       ctx.arc(x, y, 9, 0, Math.PI * 2);
       ctx.fillStyle = seen(p) ? colour : 'rgba(255,255,255,0.25)';
       ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = '#08140d'; ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#000000'; ctx.stroke();
     });
   });
 }

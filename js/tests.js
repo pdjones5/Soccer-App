@@ -57,7 +57,7 @@ const TESTS = [
       {
         id: 'cam-spots',
         title: 'Mark the mat spots',
-        steps: ['He stands on each spot 1 to 6 in turn; tap its number in Mat spots.', 'Six green rings should sit on the six spots. (A screenshot helps.)']
+        steps: ['He stands on each spot 1 to 6 in turn; tap its number in Mat spots.', 'Six white rings should sit on the six spots. (A screenshot helps.)']
       },
       {
         id: 'cam-auto',
