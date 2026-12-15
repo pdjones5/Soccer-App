@@ -80,6 +80,16 @@ const TESTS = [
           'If a rep is missed, copy the Trail line: it shows which spot wasn\'t seen.'
         ],
         fields: [['outback', 'Out and back: reps counted (of 5)'], ['laps', 'Laps: reps counted (of 3)'], ['trail', 'Trail when one was missed']]
+      },
+      {
+        id: 'cam-record',
+        title: 'Record numbers for Claude (touch and rep counting)',
+        steps: [
+          'Touch recording: Start recording, he does 6 natural toe taps each foot (count them), Stop recording. Write "6 toe taps each foot" (or what he really did), then Share… → Save to Files (or Copy).',
+          'Rep recording: mark all six spots first. Rep count → One-Foot Out and Back → Start reps. Then Start recording, he does 3 out-and-backs, Stop recording. Write "3 out-and-backs", then Share or Copy.',
+          'Keep each recording short (10–20 seconds). Send both files (or pasted text) to Claude in the chat.'
+        ],
+        fields: [['touch', 'Touch recording: lab counted (left / right)'], ['reps', 'Rep recording: lab reps / trail']]
       }
     ]
   },

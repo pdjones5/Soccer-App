@@ -101,6 +101,7 @@ async function start() {
 
 function stop() {
   running = false;
+  stopRecording();
   if (repCounter) toggleReps();
   stopCount();
   if (stream) stream.getTracks().forEach((t) => t.stop());
@@ -125,6 +126,7 @@ function loop() {
     const points = result.landmarks && result.landmarks[0];
     frames.push({ t: now, person: !!points, left: !!points && seenShare(points, LEFT_FOOT), right: !!points && seenShare(points, RIGHT_FOOT) });
     frames = frames.filter((f) => now - f.t <= WINDOW_MS);
+    recordFrame(now, points);
     countTouches(now, points);
     watchPresence(now, points);
     watchSpots();
@@ -132,6 +134,81 @@ function loop() {
     showStats(now);
   }
   requestAnimationFrame(loop);
+}
+
+/* ---------- Record numbers (js/recorder.js) ---------- */
+
+const recorder = makeRecorder();
+let recStart = null;             // lab counts when recording started, to report what the lab counted
+let recText = '';
+
+function recordFrame(now, points) {
+  if (!recorder.on) return;
+  recorder.add(now, points, video.videoWidth, video.videoHeight);
+  const ms = recorder.elapsed(now);
+  $('rec-state').textContent = 'Recording… ' + Math.floor(ms / 1000) + ' s (stops by itself at 30 s)';
+  if (ms >= REC_MAX_MS) stopRecording();
+}
+
+function startRecording() {
+  recText = '';
+  $('rec-done').hidden = true;
+  recStart = {
+    left: counters.left.count, right: counters.right.count,
+    trail: repCounter ? repCounter.trail.length : 0
+  };
+  recorder.start(performance.now());
+  $('rec-go').textContent = 'Stop recording';
+}
+
+function stopRecording() {
+  if (!recorder.on) return;
+  recorder.stop();
+  $('rec-go').textContent = 'Start recording';
+  $('rec-state').textContent = 'Recorded ' + recorder.frames + ' frames. Fill in what he did, then Copy or Share.';
+  $('rec-done').hidden = false;
+  // What the lab itself counted during the recording, to compare.
+  recStart.labLeft = counters.left.count - recStart.left;
+  recStart.labRight = counters.right.count - recStart.right;
+  recStart.labTrail = repCounter ? repCounter.trail.slice(recStart.trail).join(' ') : '';
+}
+
+async function recordingText() {
+  let version = 'unknown';
+  try { version = ((await caches.keys()).find((k) => k.startsWith('footwork-')) || '').replace('footwork-', '') || version; } catch (e) { /* ignore */ }
+  const spots = {};
+  Object.entries(spotsInPixels()).forEach(([n, p]) => { spots[n] = [Math.round(p.x), Math.round(p.y)]; });
+  return recorder.text({
+    date: new Date().toISOString().slice(0, 10),
+    version,
+    did: $('rec-did').value.trim(),
+    camera: facing() === 'user' ? 'front' : 'back',
+    size: [video.videoWidth, video.videoHeight],
+    sensitivity: $('count-sensitivity').value,
+    spots,
+    repDrill: repCounter && repDrill ? repDrill.id : null,
+    lab: { left: recStart.labLeft, right: recStart.labRight, trail: recStart.labTrail }
+  });
+}
+
+async function copyRecording() {
+  const text = await recordingText();
+  try {
+    await navigator.clipboard.writeText(text);
+    $('rec-msg').textContent = 'Copied (' + Math.round(text.length / 1024) + ' KB). Paste it into the chat with Claude.';
+  } catch (e) {
+    $('rec-msg').textContent = 'Couldn\'t copy. Try Share instead.';
+  }
+}
+
+async function shareRecording() {
+  const text = await recordingText();
+  const file = new File([text], 'footwork-recording.txt', { type: 'text/plain' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+    else if (navigator.share) await navigator.share({ text });
+    else $('rec-msg').textContent = 'Sharing isn\'t available here. Use Copy.';
+  } catch (e) { /* cancelled */ }
 }
 
 /* ---------- Touch counting ---------- */
@@ -479,6 +556,9 @@ function showStats(now) {
 $('lab-start').addEventListener('click', start);
 $('lab-stop').addEventListener('click', stop);
 $('lab-camera').addEventListener('change', switchCamera);
+$('rec-go').addEventListener('click', () => { if (recorder.on) stopRecording(); else startRecording(); });
+$('rec-copy').addEventListener('click', copyRecording);
+$('rec-share').addEventListener('click', shareRecording);
 document.querySelectorAll('.mark-buttons button').forEach((b) => b.addEventListener('click', () => markSpot(b.dataset.spot)));
 $('mark-clear').addEventListener('click', clearMarks);
 $('rep-drill').addEventListener('change', showRoute);

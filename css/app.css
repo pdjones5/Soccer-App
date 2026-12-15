@@ -480,3 +480,4 @@ button.danger { background: var(--fail); color: #fff; }
 .tests-actions .gate-message, .tests-actions textarea { flex-basis: 100%; }
 .parent-tests-link { font-size: 17px; margin: 0 0 10px; }
 .parent-tests-link a { font-weight: 700; }
+.rec-steps { padding-left: 20px; margin: 4px 0 8px; }
