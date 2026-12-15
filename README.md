@@ -215,7 +215,8 @@ the stand's position lets the iPad see his feet well enough for touch counting.
   against real movement. Stays on the iPad unless the parent shares it.
 - **Touch count**: counts toe taps per foot. A touch = the foot lifts onto the
   ball (above the floor and above his other foot, so little hops don't count)
-  and comes back down. Tap Start count: after a 3-second countdown it counts
+  and comes back down to where it started. Stepping back from the ball isn't
+  a second touch, which matters with the front camera. Tap Start count: after a 3-second countdown it counts
   until you tap Stop count, so stepping on and off isn't counted. Count 20 out
   loud and compare; change Sensitivity if it's off. Lab only for now.
 - **Balance and tempo** (from the same count): left/right split, touches a

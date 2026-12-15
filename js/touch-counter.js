@@ -6,31 +6,39 @@
 
   How it works, in plain terms:
   - Each frame we get where the foot is in the picture (in pixels).
-  - "Floor level" is the lowest the foot has been in the last 1.5 seconds.
-  - "Lift" is how far the foot is above floor level, measured against his
+  - "Start level" is the lowest the foot has been in the last 0.7 seconds.
+  - "Lift" is how far the foot is above start level, measured against his
     leg length (hip to ankle), so it works whatever his distance from the camera.
   - The foot must also be above his OTHER foot by the same amount. A little
     hop lifts both feet together, so it doesn't count as a touch.
-  - When the lift goes above UP, that's one touch. It can't count again
-    until the foot comes back below DOWN (so wobbles don't double count).
+  - When the lift goes above UP, the foot is "up". It only counts as a
+    touch once the foot comes back DOWN to where it started (within DOWN).
+    Why: from the front, a foot that moves toward or away from the camera
+    also moves up or down in the picture. After a tap the foot lands on the
+    ball nearer the camera, which looks lower, then steps back to its spot,
+    which looks like a second lift. That second "lift" never comes back down
+    to where it started, so it isn't counted.
+  - If the foot doesn't come back within 1 second, it moved somewhere
+    new rather than tapping, so nothing is counted.
 
   Sensitivity changes UP and DOWN: "high" counts smaller lifts.
 */
 
 const TOUCH_SENSITIVITY = {
   low:    { up: 0.14, down: 0.07 },
-  normal: { up: 0.10, down: 0.05 },
+  normal: { up: 0.09, down: 0.05 },
   high:   { up: 0.07, down: 0.035 }
 };
 
 function makeTouchCounter(sensitivity) {
-  const FLOOR_MS = 1500;     // floor level = lowest point in the last 1.5 s
+  const FLOOR_MS = 700;      // start level = lowest point in the last 0.7 s
   const MIN_GAP_MS = 250;    // no two touches by one foot closer than this
+  const RETURN_MS = 1000;    // a lifted foot must come back down within this
   let level = TOUCH_SENSITIVITY[sensitivity] || TOUCH_SENSITIVITY.normal;
-  let history = [];          // { t, y } smoothed foot height, last 1.5 s
+  let history = [];          // { t, y } smoothed foot height, last 0.7 s
   let smoothY = null;
   let smoothOther = null;
-  let up = false;
+  let pending = null;        // the foot is up: { startY, t } where the lift started
   let lastTouch = -Infinity;
   let count = 0;
   let lift = 0;
@@ -52,18 +60,24 @@ function makeTouchCounter(sensitivity) {
         smoothOther = smoothOther === null ? otherY : smoothOther * 0.4 + otherY * 0.6;
         lift = Math.min(lift, (smoothOther - smoothY) / legLength);
       }
-      if (!up && lift > level.up && t - lastTouch >= MIN_GAP_MS) {
-        up = true;
+      if (pending && t - pending.t > RETURN_MS) pending = null;   // never came back
+      if (!pending && lift > level.up) {
+        pending = { startY: floor, t };
+        return false;
+      }
+      // Back down to (nearly) where it started: that's one touch.
+      if (pending && smoothY >= pending.startY - level.down * legLength) {
+        pending = null;
+        if (t - lastTouch < MIN_GAP_MS) return false;
         lastTouch = t;
         count += 1;
         return true;
       }
-      if (up && lift < level.down) up = false;
       return false;
     },
     // Lost sight of the foot: forget the recent heights, keep the count.
-    lost() { history = []; smoothY = null; smoothOther = null; up = false; },
-    reset() { history = []; smoothY = null; smoothOther = null; up = false; count = 0; lastTouch = -Infinity; },
+    lost() { history = []; smoothY = null; smoothOther = null; pending = null; },
+    reset() { history = []; smoothY = null; smoothOther = null; pending = null; count = 0; lastTouch = -Infinity; },
     setSensitivity(name) { level = TOUCH_SENSITIVITY[name] || TOUCH_SENSITIVITY.normal; },
     get count() { return count; },
     get lift() { return lift; }
