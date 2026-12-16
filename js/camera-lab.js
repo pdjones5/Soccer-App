@@ -238,7 +238,9 @@ function countTouches(now, points) {
     const [hx, hy] = px(points[leg.hip]), [ax, ay] = px(points[leg.ankle]);
     const legLength = Math.hypot(hx - ax, hy - ay);
     const other = side === 'left' ? 'right' : 'left';
-    const touched = counters[side].update(now, feet[side], feet[other], legLength);   // keeps "floor level" up to date
+    const [lx, ly] = px(points[LEGS.left.hip]), [rx, ry] = px(points[LEGS.right.hip]);
+    const hip = { x: (lx + rx) / 2, y: (ly + ry) / 2 };   // to tell walking from tapping
+    const touched = counters[side].update(now, feet[side], feet[other], legLength, hip);   // keeps "floor level" up to date
     if (touched && counting === 'on') touches.push({ t: now, side });
   });
   if (counting === 'on') showCounts(now);

@@ -18,6 +18,9 @@
     ball nearer the camera, which looks lower, then steps back to its spot,
     which looks like a second lift. That second "lift" never comes back down
     to where it started, so it isn't counted.
+  - Walking isn't tapping: a step lifts the foot and puts it down nearer
+    the camera, just like a tap. So if his hips moved a lot (more than
+    WALK x leg length) during the half second before, it isn't counted.
   - If the foot doesn't come back within 1 second, it moved somewhere
     new rather than tapping, so nothing is counted.
 
@@ -34,8 +37,11 @@ function makeTouchCounter(sensitivity) {
   const FLOOR_MS = 700;      // start level = lowest point in the last 0.7 s
   const MIN_GAP_MS = 250;    // no two touches by one foot closer than this
   const RETURN_MS = 1000;    // a lifted foot must come back down within this
+  const WALK_MS = 500;       // how far back to look at hip movement
+  const WALK = 0.45;         // hips moved more than this x leg length = walking
   let level = TOUCH_SENSITIVITY[sensitivity] || TOUCH_SENSITIVITY.normal;
   let history = [];          // { t, y } smoothed foot height, last 0.7 s
+  let hips = [];             // { t, x, y } middle of his hips, last 0.5 s
   let smoothY = null;
   let smoothOther = null;
   let pending = null;        // the foot is up: { startY, t } where the lift started
@@ -43,12 +49,23 @@ function makeTouchCounter(sensitivity) {
   let count = 0;
   let lift = 0;
 
+  // Did his hips move more than WALK x leg length (across plus up-down)?
+  function walking(legLength) {
+    if (hips.length < 2) return false;
+    const xs = hips.map((h) => h.x), ys = hips.map((h) => h.y);
+    const moved = (Math.max(...xs) - Math.min(...xs)) + (Math.max(...ys) - Math.min(...ys));
+    return moved > WALK * legLength;
+  }
+
   return {
     // t: time in ms. footY: this foot's height in pixels (bigger = lower in
     // the picture). otherY: the other foot's height, or null if it can't be
-    // seen. legLength: hip to ankle in pixels. Returns true on a new touch.
-    update(t, footY, otherY, legLength) {
+    // seen. legLength: hip to ankle in pixels. hip: { x, y } middle of his
+    // hips in pixels, or null. Returns true on a new touch.
+    update(t, footY, otherY, legLength, hip) {
       if (!(legLength > 0)) return false;
+      if (hip) hips.push({ t, x: hip.x, y: hip.y });
+      while (hips.length && t - hips[0].t > WALK_MS) hips.shift();
       smoothY = smoothY === null ? footY : smoothY * 0.4 + footY * 0.6;
       history.push({ t, y: smoothY });
       while (history.length && t - history[0].t > FLOOR_MS) history.shift();
@@ -68,7 +85,7 @@ function makeTouchCounter(sensitivity) {
       // Back down to (nearly) where it started: that's one touch.
       if (pending && smoothY >= pending.startY - level.down * legLength) {
         pending = null;
-        if (t - lastTouch < MIN_GAP_MS) return false;
+        if (t - lastTouch < MIN_GAP_MS || walking(legLength)) return false;
         lastTouch = t;
         count += 1;
         return true;
@@ -76,8 +93,8 @@ function makeTouchCounter(sensitivity) {
       return false;
     },
     // Lost sight of the foot: forget the recent heights, keep the count.
-    lost() { history = []; smoothY = null; smoothOther = null; pending = null; },
-    reset() { history = []; smoothY = null; smoothOther = null; pending = null; count = 0; lastTouch = -Infinity; },
+    lost() { history = []; hips = []; smoothY = null; smoothOther = null; pending = null; },
+    reset() { history = []; hips = []; smoothY = null; smoothOther = null; pending = null; count = 0; lastTouch = -Infinity; },
     setSensitivity(name) { level = TOUCH_SENSITIVITY[name] || TOUCH_SENSITIVITY.normal; },
     get count() { return count; },
     get lift() { return lift; }

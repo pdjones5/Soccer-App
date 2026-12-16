@@ -39,8 +39,8 @@ const TESTS = [
         fields: [['person', 'Person seen %'], ['left', 'Left foot %'], ['right', 'Right foot %'], ['fps', 'Checks per second']]
       },
       {
-        id: 'cam-touch2',
-        title: 'Touch count, again after the Dec 15 fix (Sensitivity: Normal)',
+        id: 'cam-touch3',
+        title: 'Touch count, again after the Dec 16 fix (Sensitivity: Normal)',
         steps: [
           'Check Sensitivity says Normal.',
           'Start count, wait for "Go", 20 natural toe taps (no extra lift) while you count, then Stop count.',
