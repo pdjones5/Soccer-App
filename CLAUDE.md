@@ -92,7 +92,7 @@ him, so everything he needs while playing must be **audible**.
   The optional Firebase key restriction is not done either. Remind the owner.
 - **Camera, in PRD order:**
   - Auto start/stop works on the iPad.
-  - Touch count was retuned on real recordings (version `touch-fix-2`).
+  - Touch count was retuned on real recordings (version `touch-fix-3`; walking is judged before the lift since Dec 20).
     It's good front-on, but unreliable when the camera is at an angle, because MediaPipe swaps left and right.
     The owner says the real stand position is "in between". The next step is a slow, known recording
     at that angle: 4 left taps, a pause, then 4 right taps.
