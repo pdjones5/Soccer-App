@@ -75,6 +75,10 @@ him, so everything he needs while playing must be **audible**.
   - Line 1 is the format name and line 2 is a JSON header (camera, size, sensitivity, spots, lab counts).
   - Then one line per frame: `ms x,y,v` for each of the 10 points, with v from 0 to 9.
   - **These are pose data of a child: never commit them to this repo.**
+    Keep them in `recordings/`, which is git-ignored.
+- **Tuning tools:** `tools/camera/` (see its README). After any change to a counter, run
+  `node tools/camera/test-touch-counter.js` and replay the recordings with `node tools/camera/replay.js <file>`.
+  Recordings don't survive a new session: ask the owner to attach them as files, not paste them.
 
 ## Status (update this as things change)
 

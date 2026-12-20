@@ -1,0 +1,3 @@
+# Camera lab recordings: pose data of a child. Never commit them.
+recordings/
+*.rec.txt

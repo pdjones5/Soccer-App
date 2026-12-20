@@ -38,6 +38,7 @@ Plain HTML, CSS and JavaScript. No build step, no analytics. One dependency: Med
 | `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log), also behind the passcode |
 | `js/app.js` | Shared: offline support, sound on silent, Home Screen detection |
 | `sw.js` | Service worker: keeps every file on the iPad so the app works offline |
+| `tools/camera/` | Scripts for tuning the Camera lab's counters on recordings (see its README) |
 | `docs/PRD.md` | The product requirements (what to build, and the rules) |
 | `CLAUDE.md` | Notes Claude reads at the start of every session: rules, how to deploy, current status |
 | `manifest.webmanifest`, `icons/` | Makes it installable (name, icon, landscape) |
