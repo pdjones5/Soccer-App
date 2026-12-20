@@ -200,6 +200,20 @@ the stand's position lets the iPad see his feet well enough for touch counting.
   (shown like a mirror). It's a guide only, since the front camera sits
   elsewhere and sees a different view; finish with Back. Each camera keeps
   its own spot marks.
+- **Setup check**: for a stand that moves. Set it up right once, have him
+  stand on the start spot facing the iPad, and tap **Save setup** (numbers
+  only, no picture; one per camera). After the stand has been moved, tap
+  **Check setup** with him on the start spot: it says one fix at a time,
+  out loud ("Move the stand a little closer", "From behind the iPad, turn
+  it a little to the left", "Tilt the iPad down a little", "Move the stand
+  round so it's straight in front of the mat") until "Setup's good." Small
+  differences are fine: up to 12% nearer or further, about a third of a leg
+  length across or up and down, and up to about 40° off straight on. A
+  faint outline shows where his hips and feet should be. Once it's good,
+  marked spots should line up again (if they look off, mark them again).
+  One thing it can't tell: an angle to the left looks the same to it as the
+  same angle to the right, so keep a floor mark for which side the stand
+  goes. Lab only for now.
 - **Mat spots**: have him stand on each spot in turn and tap its number
   (1–6). This tells the camera where the spots are in its picture; it's saved
   on the iPad only. Re-mark if the stand moves.

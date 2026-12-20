@@ -63,6 +63,9 @@ function facing() { return $('lab-camera').value; }
 
 async function switchCamera() {
   showMarkStatus();
+  stopSetupCheck();
+  clearSetupRecent();
+  showSetupButtons();
   if (running) { stop(); await start(); }
 }
 
@@ -104,6 +107,8 @@ function stop() {
   stopRecording();
   if (repCounter) toggleReps();
   stopCount();
+  stopSetupCheck();
+  clearSetupRecent();
   if (stream) stream.getTracks().forEach((t) => t.stop());
   stream = null;
   video.srcObject = null;
@@ -129,6 +134,7 @@ function loop() {
     recordFrame(now, points);
     countTouches(now, points);
     watchPresence(now, points);
+    watchSetup(now, points);
     watchSpots();
     draw(points);
     showStats(now);
@@ -500,6 +506,175 @@ function drawMark() {
   });
 }
 
+/* ---------- Setup check (js/setup-check.js) ---------- */
+
+// The right setup for each camera, saved on this iPad only: where his hips
+// and ankles were in the picture (numbers, no picture).
+const setupKey = () => 'footwork.camSetup' + (facing() === 'user' ? '.front' : '');
+let setupRecent = [];            // { t, pose } for the last second, to save from
+const SETUP_MIN_FRAMES = 5;      // clear views needed in that second to save
+let setupCheck = null;           // set while checking
+let setupSaved = null;           // the saved setup being checked against
+
+function loadSetup() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(setupKey()));
+    const pose = saved && saved.pose;
+    const ok = pose && Number.isFinite(pose.aspect) &&
+      ['hipL', 'hipR', 'ankleL', 'ankleR'].every((k) => pose[k] && Number.isFinite(pose[k].x) && Number.isFinite(pose[k].y));
+    return ok ? saved : null;   // ignore anything broken
+  } catch (e) { return null; }
+}
+
+function watchSetup(now, points) {
+  const pose = setupPose(points, video.videoWidth / video.videoHeight, SEEN);
+  setupRecent = setupRecent.filter((r) => now - r.t <= SETUP_SMOOTH_MS);
+  if (pose && typeof pose === 'object') setupRecent.push({ t: now, pose });
+  $('setup-save').disabled = setupRecent.length < SETUP_MIN_FRAMES;
+  if (!setupCheck) return;
+  if (shapeChanged(setupSaved)) {
+    stopSetupCheck();
+    $('setup-state').textContent = SHAPE_CHANGED;
+    return;
+  }
+  const line = setupCheck.update(now, pose);
+  if (line) sayNow(line);   // only the latest fix, never a queue of old ones
+  showSetup();
+  // Good: stop checking, so moving around the mat afterwards isn't "wrong".
+  if (setupCheck.good) {
+    setupCheck = null;
+    setupSaved = null;
+    $('setup-go').textContent = 'Check setup';
+    $('setup-state').textContent = 'Setup\'s good: close to where it was saved. (If marked spots look off, mark them again.)';
+  }
+}
+
+function saveSetup() {
+  if (setupRecent.length < SETUP_MIN_FRAMES) {
+    $('setup-state').textContent = 'Can\'t see his hips and feet clearly right now. Have him stand still on the start spot, then try again.';
+    return;
+  }
+  const pose = setupMedianPose(setupRecent.map((r) => r.pose));
+  // Side-on or squashed views can't be compared later (they'd divide by zero).
+  const n = setupNumbers(pose);
+  if (!(n.leg > 0.05 && n.width > 0.1)) {
+    $('setup-state').textContent = 'Can\'t save this view: have him stand facing the iPad, with his whole body in the picture, then try again.';
+    return;
+  }
+  stopSetupCheck();   // a check running against the old setup would be wrong now
+  try {
+    localStorage.setItem(setupKey(), JSON.stringify({ pose, savedAt: Date.now() }));
+  } catch (e) {
+    $('setup-state').textContent = 'Couldn\'t save on this iPad (storage full or blocked).';
+    return;
+  }
+  $('setup-state').textContent = 'Saved. Next time the stand has moved, tap Check setup.';
+  showSetupButtons();
+}
+
+function toggleSetupCheck() {
+  if (setupCheck) { stopSetupCheck(); return; }
+  const saved = loadSetup();
+  if (!saved) return;
+  if (!running || !video.videoWidth) {
+    $('setup-state').textContent = 'Start the camera first, then tap Check setup.';
+    return;
+  }
+  if (shapeChanged(saved)) {
+    $('setup-state').textContent = SHAPE_CHANGED;
+    return;
+  }
+  // The fixes need the recorded voice (the built-in one can't start outside a tap on iOS).
+  if (!clipUrls[SETUP_LINES.good]) {
+    $('setup-state').textContent = 'The voice is still loading. Tap Check setup again in a moment.';
+    return;
+  }
+  // Counters talk too; stop them so the fixes aren't cut off or cutting them off.
+  stopCount();
+  if (repCounter) toggleReps();
+  unlockVoice();   // must happen during the tap, so the fixes can be heard
+  setupSaved = saved;
+  setupCheck = makeSetupCheck(saved.pose);
+  $('setup-go').textContent = 'Stop checking';
+  $('setup-detail').hidden = false;
+  $('setup-state').textContent = 'Checking: he stands on the start spot, facing the iPad.';
+}
+
+// A different picture shape (the iPad turned, or the camera picked another
+// size) can't be compared fairly, so ask for a fresh save instead of giving wrong fixes.
+const SHAPE_CHANGED = 'The camera\'s picture shape has changed since the setup was saved. Set the stand up right and tap Save setup again.';
+function shapeChanged(saved) {
+  return Math.abs(saved.pose.aspect / (video.videoWidth / video.videoHeight) - 1) > 0.02;
+}
+
+function stopSetupCheck() {
+  if (setupCheck) stopSpeaking();   // don't finish a fix after checking has stopped
+  setupCheck = null;
+  setupSaved = null;
+  $('setup-go').textContent = 'Check setup';
+  $('setup-state').textContent = '';
+  $('setup-detail').hidden = true;
+}
+
+// Forget the last second of poses (camera stopped or switched), so Save
+// setup can't store a pose from the other camera.
+function clearSetupRecent() {
+  setupRecent = [];
+  $('setup-save').disabled = true;
+}
+
+function forgetSetup() {
+  stopSetupCheck();
+  localStorage.removeItem(setupKey());
+  showSetupButtons();
+}
+
+// How far off each check is, and whether that's close enough.
+function showSetup() {
+  const off = setupCheck.off;
+  const tol = (k) => SETUP_TOLERANCE[k] * setupCheck.slack;   // the same room the check is using
+  const fix = setupCheck.fix;
+  $('setup-state').textContent = fix ? 'To fix: ' + SETUP_LINES[fix] : 'Looks right. Hold still…';
+  const show = (id, ok, text) => { $(id).textContent = (ok ? '✓ ' : '✗ ') + text; };
+  if (!off) { ['setup-distance', 'setup-across', 'setup-tilt', 'setup-facing'].forEach((id) => { $(id).textContent = '–'; }); return; }
+  const pct = (v) => Math.round(Math.abs(v) * 100) + '%';
+  show('setup-distance', Math.abs(off.distance) <= tol('distance'),
+    off.distance >= 0 ? pct(off.distance) + ' bigger (closer)' : pct(off.distance) + ' smaller (further)');
+  show('setup-across', Math.abs(off.across) <= tol('across'), Math.abs(off.across).toFixed(2) + ' leg lengths off');
+  show('setup-tilt', Math.abs(off.tilt) <= tol('tilt'), Math.abs(off.tilt).toFixed(2) + ' leg lengths ' + (off.tilt >= 0 ? 'lower' : 'higher'));
+  show('setup-facing', off.facing <= tol('facing'), off.facing > 0 ? pct(off.facing) + ' narrower' : 'straight on');
+}
+
+function showSetupButtons() {
+  const saved = loadSetup();
+  $('setup-go').disabled = !saved;
+  $('setup-forget').hidden = !saved;
+  $('setup-saved').textContent = saved
+    ? 'Right setup saved ' + new Date(saved.savedAt).toLocaleDateString() + ' (this camera).'
+    : 'No setup saved yet for this camera.';
+}
+
+// While checking: a faint dashed outline of where his hips and ankles should be.
+function drawSetupOutline() {
+  if (!setupCheck || !setupSaved || !video.videoWidth) return;
+  const saved = setupSaved;
+  const box = videoBox();
+  const at = (p) => [box.x + p.x * box.w, box.y + p.y * box.h];
+  const { hipL, hipR, ankleL, ankleR } = saved.pose;
+  ctx.setLineDash([10, 8]);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = setupCheck.fix ? 'rgba(255,255,255,0.7)' : 'rgba(120,230,140,0.9)';
+  [[hipL, hipR], [hipL, ankleL], [hipR, ankleR]].forEach(([a, b]) => {
+    const [x1, y1] = at(a), [x2, y2] = at(b);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  });
+  [ankleL, ankleR].forEach((p) => {
+    const [x, y] = at(p);
+    ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+}
+
 /* ---------- Rep counting (js/reps.js) ---------- */
 
 const spotTracker = makeSpotTracker();
@@ -569,6 +744,7 @@ function draw(points) {
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
   drawMark();
+  drawSetupOutline();
   if (!points) return;
   const box = videoBox();
   const at = (p) => [box.x + p.x * box.w, box.y + p.y * box.h];
@@ -634,6 +810,10 @@ $('rec-copy').addEventListener('click', copyRecording);
 $('rec-share').addEventListener('click', shareRecording);
 document.querySelectorAll('.mark-buttons button').forEach((b) => b.addEventListener('click', () => markSpot(b.dataset.spot)));
 $('mark-clear').addEventListener('click', clearMarks);
+$('setup-save').addEventListener('click', saveSetup);
+$('setup-go').addEventListener('click', toggleSetupCheck);
+$('setup-forget').addEventListener('click', forgetSetup);
+showSetupButtons();
 $('rep-drill').addEventListener('change', showRoute);
 $('rep-go').addEventListener('click', toggleReps);
 loadRepDrills();

@@ -25,6 +25,7 @@ code the iPad runs. No packages to install: plain `node` is enough.
 | `test-touch-counter.js` | Simulated tests for the touch counter, with PASS/FAIL for each |
 | `test-touch-review.js` | Simulated tests for the after-the-drill count (`js/touch-review.js`) |
 | `score.js` | Scores both counters against every recording with a known count (see below) |
+| `test-setup-check.js` | Simulated tests for the setup check: small differences pass, big ones give the right fix |
 
 Example:
 

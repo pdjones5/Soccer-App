@@ -17,7 +17,7 @@
   whenever there's internet. So after you edit drills.json and push, the
   change shows up the next time the app is opened. No version bump needed.
 */
-const VERSION = 'touch-review-1';
+const VERSION = 'setup-check-1';
 const CACHE = 'footwork-' + VERSION;
 
 const ASSETS = [
@@ -27,7 +27,7 @@ const ASSETS = [
   'parent.html',
   'camera.html',
   'js/camera-lab.js', 'js/touch-counter.js', 'js/touch-stats.js',
-  'js/touch-review.js', 'js/presence.js', 'js/reps.js', 'js/recorder.js', 'tests.html', 'js/tests.js',
+  'js/touch-review.js', 'js/presence.js', 'js/reps.js', 'js/recorder.js', 'js/setup-check.js', 'tests.html', 'js/tests.js',
   'manifest.webmanifest',
   'css/app.css',
   'js/app.js',

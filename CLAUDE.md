@@ -73,7 +73,7 @@ him, so everything he needs while playing must be **audible**.
 - `js/sync.js`, `js/firebase-config.js` and `firebase/firestore.rules` handle parent-only sync.
   The iPad can write but never read.
 - Camera lab (parent-only test bench): `camera.html` and `js/camera-lab.js`, plus the counters
-  `js/touch-counter.js`, `js/reps.js`, `js/presence.js`, `js/touch-stats.js` and `js/recorder.js`.
+  `js/touch-counter.js`, `js/reps.js`, `js/presence.js`, `js/touch-stats.js`, `js/recorder.js` and `js/setup-check.js`.
   MediaPipe tasks-vision 0.10.35 is vendored in `vendor/mediapipe/`.
   - The counter files are plain scripts (globals, no `import`), so they can be loaded in Node with `vm`
     and replayed against recordings.
@@ -85,7 +85,7 @@ him, so everything he needs while playing must be **audible**.
   - **These are pose data of a child: never commit them to this repo.**
     Keep them in `recordings/`, which is git-ignored.
 - **Tuning tools:** `tools/camera/` (see its README). After any change to a counter, run
-  `node tools/camera/test-touch-counter.js` and replay the recordings with `node tools/camera/replay.js <file>`.
+  `node tools/camera/test-touch-counter.js` (and `test-setup-check.js` for the setup check) and replay the recordings with `node tools/camera/replay.js <file>`.
   Recordings don't survive a new session: ask the owner to attach them as files, not paste them.
 
 ## Status (update this as things change)
@@ -110,5 +110,11 @@ him, so everything he needs while playing must be **audible**.
   config could add junk (they can't read anything). Low risk; the owner chose not to pin the iPad's device id.
   Keep the Firebase project on the free Spark plan (no billing), so abuse can't cost money. Don't raise it again
   unless something changes (for example billing is added or real junk shows up).
+- **Setup check (Dec 20, version `setup-check-1`):** the music stand is shared and moves, so the Camera lab
+  saves "the right setup" and talks him/the parent back to it (`js/setup-check.js`, tests in
+  `tools/camera/test-setup-check.js`). Tolerances were checked on real recordings: two separate front-on days
+  pass, the angled one fails (on distance, 24% further). The facing check only catches big angles (about 40°+):
+  hip width is too jumpy to see smaller ones, and it can't tell left from right. Not yet tested on the iPad
+  (Test list → cam-setup).
 - **Later:** ball on mat and zone coverage (both need the mat).
   Moving lab counts into real drills waits on accuracy and the owner's go-ahead.

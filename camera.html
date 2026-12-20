@@ -20,7 +20,7 @@
   <header class="topbar">
     <a class="back" href="parent.html">‹ Parent view</a>
     <h1>Camera lab</h1>
-    <span class="status-line">Test only · nothing is recorded, saved or sent · <a href="tests.html">Test list</a></span>
+    <span class="status-line">Test only · no picture is saved or sent · <a href="tests.html">Test list</a></span>
   </header>
 
   <main class="lab" id="lab" hidden>
@@ -54,6 +54,23 @@
         <dt>Checks per second</dt><dd id="stat-fps">–</dd>
       </dl>
       <p class="lab-verdict" id="lab-verdict"></p>
+
+      <h2>Setup check</h2>
+      <p class="panel-hint">For a stand that moves. <b>Once:</b> set the stand up right, have him stand on the start spot facing the iPad, and tap Save setup.
+        <b>After that,</b> whenever the stand has been moved: tap Check setup with him on the start spot. It says what to adjust, out loud, one thing at a time, until "Setup's good." Small differences are fine. Saves numbers only, no picture.</p>
+      <div class="lab-count-controls">
+        <button class="small" id="setup-save" disabled>Save setup</button>
+        <button class="small" id="setup-go" disabled>Check setup</button>
+        <button class="small" id="setup-forget" hidden>Forget</button>
+      </div>
+      <p class="panel-hint" id="setup-saved"></p>
+      <p class="lab-count-state" id="setup-state"></p>
+      <dl class="lab-tempo" id="setup-detail" hidden>
+        <dt>Distance</dt><dd id="setup-distance">–</dd>
+        <dt>Across</dt><dd id="setup-across">–</dd>
+        <dt>Tilt</dt><dd id="setup-tilt">–</dd>
+        <dt>Facing</dt><dd id="setup-facing">–</dd>
+      </dl>
 
       <h2>Record numbers (for Claude)</h2>
       <p class="panel-hint">Records only the tracker's numbers (where his hips, knees and feet are), no picture or sound, so Claude can tune the counters. It stays on the iPad unless you save, copy or share it.</p>
@@ -162,6 +179,8 @@
   <script src="js/presence.js"></script>
   <script src="js/reps.js"></script>
   <script src="js/recorder.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/setup-check.js"></script>
   <script type="module" src="js/camera-lab.js"></script>
 </body>
 </html>

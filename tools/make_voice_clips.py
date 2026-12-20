@@ -46,6 +46,16 @@ FIXED_LINES = [
     "Get ready.", "Switch feet.", "Time.",
     # Routines (js/main.js and js/runner.js)
     "Here's today's routine.", "That's the routine.", "Rest. Next up.",
+    # Setup check (SETUP_LINES in js/setup-check.js)
+    "Stand on the start spot, facing the iPad.",
+    "Your feet aren't in the picture. Move the stand back, or tilt the iPad down.",
+    "Your hips aren't in the picture. Move the stand back, or tilt the iPad up.",
+    "Move the stand a little closer.", "Move the stand back a little.",
+    "From behind the iPad, turn it a little to the left.",
+    "From behind the iPad, turn it a little to the right.",
+    "Tilt the iPad down a little.", "Tilt the iPad up a little.",
+    "Move the stand round so it's straight in front of the mat.",
+    "Setup's good.",
 ]
 
 

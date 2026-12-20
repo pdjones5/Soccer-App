@@ -92,6 +92,19 @@ const TESTS = [
         fields: [['touch', 'Touch recording: lab counted (left / right)'], ['reps', 'Rep recording: lab reps / trail']]
       },
       {
+        id: 'cam-setup',
+        title: 'Setup check: the stand goes back where it was (setup-check-1 or later)',
+        steps: [
+          'Set the stand up right (back camera, real spot). Camera lab → Start. He stands on the start spot facing the iPad. Tap Save setup.',
+          'Tap Check setup without moving anything: it should say "Setup\'s good." within a few seconds.',
+          'Move the stand about a step back. Check setup: it should say "Move the stand a little closer." Move it back until it says "Setup\'s good."',
+          'Turn the iPad clearly to one side. Check setup: it should say which way to turn it (from behind the iPad). Follow it: does the direction it says actually fix it?',
+          'Fold or move the stand as if putting it away, then set it up again using your marks. Check setup: how many fixes did it ask for before "Setup\'s good."?',
+          'Silent Mode on: the fixes should still be heard (they\'re recorded clips).'
+        ],
+        fields: [['turn', 'Turn direction right? (yes / no, which way it said)'], ['fixes', 'After a real put-away and set-up: fixes asked for']]
+      },
+      {
         id: 'cam-angle-rec',
         title: 'Touch recording at the real stand angle (touch-fix-3 or later)',
         steps: [
