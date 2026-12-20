@@ -124,23 +124,44 @@ const NOVELTY_VOICES = ['Albert', 'Bad News', 'Bahh', 'Bells', 'Boing', 'Bubbles
   'Sandy', 'Shelley', 'Deranged', 'Hysterical', 'Pipe Organ'];
 
 // Best built-in English voice: British first, then the more natural versions.
+// Only voices that run on the device itself: some browsers (Chrome on Android
+// or a computer) offer online voices that send the text, his name included,
+// to a server. On the iPad every voice is on the device.
 function pickVoice() {
   if (!('speechSynthesis' in window)) return null;
   const score = (v) => (v.lang.replace('_', '-') === 'en-GB' ? 100 : 10) +
     (/premium/i.test(v.name) ? 30 : /enhanced/i.test(v.name) ? 20 : 0) +
     (/^Daniel\b/.test(v.name) ? 5 : 0);
   return speechSynthesis.getVoices()
-    .filter((v) => v.lang && v.lang.replace('_', '-').startsWith('en') &&
+    .filter((v) => v.localService !== false && v.lang && v.lang.replace('_', '-').startsWith('en') &&
                    !NOVELTY_VOICES.includes(v.name.replace(/\s*\(.*\)\s*$/, '')))
     .sort((a, b) => score(b) - score(a))[0] || null;
 }
 
+// Ask for the voice list as soon as the page loads: some browsers fill it a
+// moment later, and it must be ready before the first tap (iOS only allows
+// speech that starts during a tap).
+if ('speechSynthesis' in window) {
+  speechSynthesis.getVoices();
+  speechSynthesis.addEventListener('voiceschanged', () => speechSynthesis.getVoices());
+}
+
+// Is there an on-device English voice? (For the iPad checklist.)
+function hasLocalVoice() { return !!pickVoice(); }
+
 function speakBuiltIn(text) {
+  if (!('speechSynthesis' in window)) return Promise.reject(new Error('Speech is not available on this device.'));
+  return speakWithLocalVoice(text);
+}
+
+// Never lets the browser pick the voice, so nothing can go to an online one.
+function speakWithLocalVoice(text) {
   return new Promise((resolve, reject) => {
-    if (!('speechSynthesis' in window)) return reject(new Error('Speech is not available on this device.'));
-    const utterance = new SpeechSynthesisUtterance(text);
     const voice = pickVoice();
-    if (voice) { utterance.voice = voice; utterance.lang = voice.lang; } else { utterance.lang = 'en-GB'; }
+    if (!voice) return reject(new Error('No on-device English voice: not speaking, so nothing is sent online.'));
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
     if (speechSynthesis.paused) speechSynthesis.resume();
     const fallback = setTimeout(resolve, Math.max(5000, text.length * 90));   // iOS doesn't always report the end
     utterance.onend = () => { clearTimeout(fallback); resolve(); };

@@ -810,9 +810,13 @@ async function showVoiceClips() {
   let missing = [];
   try { missing = JSON.parse(localStorage.getItem(MISSING_CLIPS_KEY)) || []; } catch (e) { missing = []; }
   $('voice-clips').textContent = 'Voice clips: ' + clipCount() + ' of ' + Object.keys(clipFiles).length + ' loaded (voice: Daniel).' +
-    (missing.length ? ' Lines with no clip, said by the built-in voice: ' + missing.join(' | ') : '');
-  $('voice-clips').classList.toggle('has-problem', missing.length > 0 || clipCount() === 0);
+    (missing.length ? ' Lines with no clip, said by the built-in voice: ' + missing.join(' | ') : '') +
+    (hasLocalVoice() ? '' : ' No on-device English voice on this device, so his name and lines with no clip are not spoken (online voices are never used).');
+  $('voice-clips').classList.toggle('has-problem', missing.length > 0 || clipCount() === 0 || !hasLocalVoice());
 }
+
+// The voice list can arrive a moment after the page loads: redraw when it does.
+if ('speechSynthesis' in window) speechSynthesis.addEventListener('voiceschanged', () => showVoiceClips());
 
 $('timer-stop').addEventListener('click', closeTimer);
 $('camera-stop').addEventListener('click', closeCamera);

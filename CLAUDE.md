@@ -100,5 +100,8 @@ him, so everything he needs while playing must be **audible**.
     at that angle: 4 left taps, a pause, then 4 right taps.
   - Rep count doesn't work yet. It needs the mat, which is boxed until Christmas,
     with all six spots marked.
+- **Security review (Dec 20):** his name now only goes to on-device voices (`js/sound.js`).
+  Open, waiting on the owner: Firestore rules let *any* signed-in device add events, so someone with
+  the public config could add junk (they can't read anything). Fix idea: pin the iPad's device id in the rules.
 - **Later:** ball on mat and zone coverage (both need the mat).
   Moving lab counts into real drills waits on accuracy and the owner's go-ahead.
