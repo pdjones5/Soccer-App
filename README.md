@@ -220,7 +220,9 @@ the stand's position lets the iPad see his feet well enough for touch counting.
   ball (above the floor and above his other foot, so little hops don't count)
   and comes back down to where it started. Stepping back from the ball isn't
   a second touch, which matters with the front camera. Steps while walking
-  (his hips moving a lot) aren't counted either. Tap Start count: after a 3-second countdown it counts
+  (his hips moving a lot just before the lift) aren't counted either, but
+  swaying or leaning during a tap is fine. A foot held up on the ball for
+  more than a second isn't counted (toe taps are quick). Tap Start count: after a 3-second countdown it counts
   until you tap Stop count, so stepping on and off isn't counted. Count 20 out
   loud and compare; change Sensitivity if it's off. Lab only for now.
 - **Balance and tempo** (from the same count): left/right split, touches a

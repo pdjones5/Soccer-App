@@ -60,7 +60,7 @@ function replay({ head, frames }, sensitivity, opts = {}) {
       const L = LEGS[side];
       if (feet[side] === null) { counters[side].lost(); continue; }
       const leg = Math.hypot(pts[L.hip].x - pts[L.ankle].x, pts[L.hip].y - pts[L.ankle].y);
-      if (counters[side].update(t, feet[side], feet[side === 'left' ? 'right' : 'left'], leg, { x: (pts[23].x + pts[24].x) / 2, y: (pts[23].y + pts[24].y) / 2 })) touches.push({ t, side });
+      if (counters[side].update(t, feet[side], feet[side === 'left' ? 'right' : 'left'], leg, { x: (pts[23].x + pts[24].x) / 2, y: (pts[23].y + pts[24].y) / 2 })) touches.push({ t, side, liftT: counters[side].liftedAt });
     }
     if (pts && seen(pts, [27, 29, 31, 28, 30, 32, 23, 24])) {
       const fp = [27, 29, 31, 28, 30, 32].map((i) => pts[i]);

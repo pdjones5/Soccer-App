@@ -20,7 +20,12 @@
     to where it started, so it isn't counted.
   - Walking isn't tapping: a step lifts the foot and puts it down nearer
     the camera, just like a tap. So if his hips moved a lot (more than
-    WALK x leg length) during the half second before, it isn't counted.
+    WALK x leg length) in the half second before the lift started, it
+    isn't counted. It's judged before the lift, so swaying, leaning or
+    shifting his weight during a tap doesn't make it look like walking.
+    Known limit: the very first step after standing still can count,
+    because the hips hadn't moved yet. The 3-second countdown covers
+    walking onto the mat.
   - If the foot doesn't come back within 1 second, it moved somewhere
     new rather than tapping, so nothing is counted.
 
@@ -44,8 +49,9 @@ function makeTouchCounter(sensitivity) {
   let hips = [];             // { t, x, y } middle of his hips, last 0.5 s
   let smoothY = null;
   let smoothOther = null;
-  let pending = null;        // the foot is up: { startY, t } where the lift started
+  let pending = null;        // the foot is up: { startY, t, walking } as it was when the lift started
   let lastTouch = -Infinity;
+  let liftedAt = null;       // when the last lift started (for the tuning tools)
   let count = 0;
   let lift = 0;
 
@@ -79,24 +85,27 @@ function makeTouchCounter(sensitivity) {
       }
       if (pending && t - pending.t > RETURN_MS) pending = null;   // never came back
       if (!pending && lift > level.up) {
-        pending = { startY: floor, t };
+        pending = { startY: floor, t, walking: walking(legLength) };
+        liftedAt = t;
         return false;
       }
       // Back down to (nearly) where it started: that's one touch.
       if (pending && smoothY >= pending.startY - level.down * legLength) {
+        const wasWalking = pending.walking;
         pending = null;
-        if (t - lastTouch < MIN_GAP_MS || walking(legLength)) return false;
+        if (t - lastTouch < MIN_GAP_MS || wasWalking) return false;
         lastTouch = t;
         count += 1;
         return true;
       }
       return false;
     },
-    // Lost sight of the foot: forget the recent heights, keep the count.
-    lost() { history = []; hips = []; smoothY = null; smoothOther = null; pending = null; },
+    // Lost sight of the foot: forget its recent heights (but not the hips), keep the count.
+    lost() { history = []; smoothY = null; smoothOther = null; pending = null; },
     reset() { history = []; hips = []; smoothY = null; smoothOther = null; pending = null; count = 0; lastTouch = -Infinity; },
     setSensitivity(name) { level = TOUCH_SENSITIVITY[name] || TOUCH_SENSITIVITY.normal; },
     get count() { return count; },
-    get lift() { return lift; }
+    get lift() { return lift; },
+    get liftedAt() { return liftedAt; }
   };
 }
