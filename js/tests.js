@@ -85,11 +85,22 @@ const TESTS = [
         id: 'cam-record',
         title: 'Record numbers for Claude (touch and rep counting)',
         steps: [
-          'Touch recording: Start recording, he does 6 natural toe taps each foot (count them), Stop recording. Write "6 toe taps each foot" (or what he really did), then Share… → Save to Files (or Copy).',
-          'Rep recording: mark all six spots first. Rep count → One-Foot Out and Back → Start reps. Then Start recording, he does 3 out-and-backs, Stop recording. Write "3 out-and-backs", then Share or Copy.',
-          'Keep each recording short (10–20 seconds). Send both files (or pasted text) to Claude in the chat.'
+          'Touch recording: Start recording, he does 6 natural toe taps each foot (count them), Stop recording. Write "6 toe taps each foot" (or what he really did), then Save as file… → AirDrop to your phone or Save to Files.',
+          'Rep recording: mark all six spots first. Rep count → One-Foot Out and Back → Start reps. Then Start recording, he does 3 out-and-backs, Stop recording. Write "3 out-and-backs", then Save as file….',
+          'Keep each recording short (10–20 seconds). Attach the files in the chat with Claude (better than pasting).'
         ],
         fields: [['touch', 'Touch recording: lab counted (left / right)'], ['reps', 'Rep recording: lab reps / trail']]
+      },
+      {
+        id: 'cam-angle-rec',
+        title: 'Touch recording at the real stand angle (touch-fix-3 or later)',
+        steps: [
+          'Put the iPad where the stand will really sit (the "in between" angle). Sensitivity: Normal.',
+          'Start count, wait for "Go". Then Start recording.',
+          'He pauses 2 seconds, does 4 slow taps with the LEFT foot only, pauses 3 seconds, then 4 slow taps with the RIGHT foot only, then pauses.',
+          'Stop recording and Stop count. Write "4 slow left, pause, 4 slow right", then Save as file… and attach it in the chat with Claude.'
+        ],
+        fields: [['lab', 'Lab counted (left / right)']]
       }
     ]
   },

@@ -56,11 +56,13 @@
       <p class="lab-verdict" id="lab-verdict"></p>
 
       <h2>Record numbers (for Claude)</h2>
-      <p class="panel-hint">Records only the tracker's numbers (where his hips, knees and feet are), no picture or sound, so Claude can tune the counters. It stays on the iPad unless you copy or share it.</p>
+      <p class="panel-hint">Records only the tracker's numbers (where his hips, knees and feet are), no picture or sound, so Claude can tune the counters. It stays on the iPad unless you save, copy or share it.</p>
       <ol class="panel-hint rec-steps">
         <li>For reps: mark the spots, pick the drill and tap Start reps first.</li>
         <li>Tap Start recording, then he does the drill (up to 30 seconds).</li>
-        <li>Tap Stop recording, write what he actually did, then Copy or Share.</li>
+        <li>Tap Stop recording and write what he actually did.</li>
+        <li>Tap <b>Save as file…</b>, then AirDrop it to your phone or Save to Files, and attach the file in the chat with Claude.
+          (Attaching works better than pasting: recordings are long.)</li>
       </ol>
       <div class="lab-count-controls">
         <button class="small" id="rec-go">Start recording</button>
@@ -70,8 +72,8 @@
         <label class="test-field"><span>What he actually did (no names), e.g. "6 toe taps each foot" or "3 out-and-backs"</span>
           <input id="rec-did" type="text" autocomplete="off"></label>
         <div class="lab-count-controls">
-          <button class="small" id="rec-copy">Copy</button>
-          <button class="small" id="rec-share">Share…</button>
+          <button class="small" id="rec-share">Save as file…</button>
+          <button class="small" id="rec-copy">Copy text</button>
         </div>
         <p class="panel-hint" id="rec-msg"></p>
       </div>

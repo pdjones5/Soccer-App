@@ -165,7 +165,7 @@ function stopRecording() {
   if (!recorder.on) return;
   recorder.stop();
   $('rec-go').textContent = 'Start recording';
-  $('rec-state').textContent = 'Recorded ' + recorder.frames + ' frames. Fill in what he did, then Copy or Share.';
+  $('rec-state').textContent = 'Recorded ' + recorder.frames + ' frames. Fill in what he did, then Save as file.';
   $('rec-done').hidden = false;
   // What the lab itself counted during the recording, to compare.
   recStart.labLeft = counters.left.count - recStart.left;
@@ -195,20 +195,47 @@ async function copyRecording() {
   const text = await recordingText();
   try {
     await navigator.clipboard.writeText(text);
-    $('rec-msg').textContent = 'Copied (' + Math.round(text.length / 1024) + ' KB). Paste it into the chat with Claude.';
+    $('rec-msg').textContent = 'Copied (' + Math.round(text.length / 1024) + ' KB). Saving as a file is easier for long recordings.';
   } catch (e) {
-    $('rec-msg').textContent = 'Couldn\'t copy. Try Share instead.';
+    $('rec-msg').textContent = 'Couldn\'t copy. Use Save as file instead.';
   }
 }
 
+// File name like "footwork-rec 2026-12-20 1432 4 left taps then 4 right.txt",
+// so recordings are easy to tell apart. Only safe characters from "what he did".
+function recordingFileName() {
+  const d = new Date();
+  const two = (n) => String(n).padStart(2, '0');
+  const stamp = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + two(d.getMinutes());
+  const did = $('rec-did').value.replace(/[^A-Za-z0-9 ,.-]/g, '').trim().slice(0, 40);
+  return 'footwork-rec ' + stamp + (did ? ' ' + did : '') + '.txt';
+}
+
+// Opens the iPad's share sheet with the recording as a text file
+// (AirDrop, Save to Files, ...). If there's no share sheet, saves the file
+// to the device's downloads instead.
 async function shareRecording() {
   const text = await recordingText();
-  const file = new File([text], 'footwork-recording.txt', { type: 'text/plain' });
-  try {
-    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
-    else if (navigator.share) await navigator.share({ text });
-    else $('rec-msg').textContent = 'Sharing isn\'t available here. Use Copy.';
-  } catch (e) { /* cancelled */ }
+  const name = recordingFileName();
+  const file = new File([text], name, { type: 'text/plain' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      $('rec-msg').textContent = 'Shared "' + name + '". Attach that file in the chat with Claude.';
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return;   // the parent closed the share sheet
+      // Any other problem: save the file to downloads instead (below).
+    }
+  }
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  $('rec-msg').textContent = 'Saved "' + name + '" to downloads. Attach that file in the chat with Claude.';
 }
 
 /* ---------- Touch counting ---------- */

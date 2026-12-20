@@ -37,7 +37,9 @@ him, so everything he needs while playing must be **audible**.
 2. **Bump `VERSION` in `sw.js`** on every code change (name it after the change,
    e.g. `'touch-fix-2'`). Add any new file to `ASSETS` in `sw.js`.
    (`drills.json` and `audio/voice/clips.json` refresh on their own, with no bump needed.)
-3. Check it in a browser (below).
+3. Check it in a browser (below). **For any screen that changed, take an iPad-size screenshot
+   (1180x820 landscape) and look at it** before asking the owner to test. The owner should only
+   need the real iPad for what a browser can't show: camera, sound, the stand angle.
 4. **Review before every commit. This is required, because a push goes live straight away.**
    - Run the `/code-review` skill on the uncommitted changes. Fix what it finds, or tell the owner
      why a finding is being left.
@@ -92,7 +94,7 @@ him, so everything he needs while playing must be **audible**.
   The optional Firebase key restriction is not done either. Remind the owner.
 - **Camera, in PRD order:**
   - Auto start/stop works on the iPad.
-  - Touch count was retuned on real recordings (version `touch-fix-3`; walking is judged before the lift since Dec 20).
+  - Touch count was retuned on real recordings (version `touch-fix-3` or later; walking is judged before the lift since Dec 20).
     It's good front-on, but unreliable when the camera is at an angle, because MediaPipe swaps left and right.
     The owner says the real stand position is "in between". The next step is a slow, known recording
     at that angle: 4 left taps, a pause, then 4 right taps.

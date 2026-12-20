@@ -214,7 +214,9 @@ the stand's position lets the iPad see his feet well enough for touch counting.
   spots marked. Lab only for now.
 - **Record numbers (for Claude)**: records only the tracker's numbers (hip,
   knee and foot positions per frame; no picture or sound) for up to 30 s, plus
-  what he actually did, as text to Copy or Share. Used to tune the counters
+  what he actually did. **Save as file…** shares it as a .txt file named with
+  the date and what he did (AirDrop or Save to Files), to attach in the chat
+  with Claude; **Copy text** is the fallback. Used to tune the counters
   against real movement. Stays on the iPad unless the parent shares it.
 - **Touch count**: counts toe taps per foot. A touch = the foot lifts onto the
   ball (above the floor and above his other foot, so little hops don't count)

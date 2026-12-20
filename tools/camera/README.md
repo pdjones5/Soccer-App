@@ -7,8 +7,9 @@ code the iPad runs. No packages to install: plain `node` is enough.
 ## The loop
 
 1. On the iPad: Parent → Camera lab → **Record numbers**, do a known sequence
-   (for example "6 toe taps each foot"), then **Copy numbers**.
-2. Save it as a text file in `recordings/` at the top of the repo. That folder
+   (for example "6 toe taps each foot"), then **Save as file…** and attach
+   the file in the chat with Claude.
+2. Claude saves it in `recordings/` at the top of the repo. That folder
    is ignored by git: **recordings are pose data of a child and never go in the repo.**
 3. Replay it, change `js/touch-counter.js`, and replay again until the counts match.
 4. Run the simulated tests, so the change didn't break anything else.
