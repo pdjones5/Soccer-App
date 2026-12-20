@@ -247,10 +247,19 @@ let countdownTimer = null;
 let atGo = { left: 0, right: 0 };   // counts when Go was said; shown counts start from here
 let touches = [];                // { t, side } since Go, for balance and tempo (js/touch-stats.js)
 let goT = 0, stopT = 0;          // when counting started and stopped
+// For the after-the-drill count (js/touch-review.js): the tracker's numbers from
+// "Go" to "Stop count", in memory only. Cleared at the next Start count.
+let drillFrames = [];
+let drillCut = false;                    // the drill ran past DRILL_MAX_FRAMES
+const DRILL_MAX_FRAMES = 60 * 60 * 10;   // about 10 minutes at 60 frames a second
 
 function countTouches(now, points) {
   // Where each foot is: its height in pixels (bigger = lower), or null if unseen.
   const px = (p) => [p.x * video.videoWidth, p.y * video.videoHeight];
+  if (counting === 'on') {
+    if (drillFrames.length < DRILL_MAX_FRAMES) drillFrames.push({ t: now, pts: points ? pixelPoints(points) : null });
+    else drillCut = true;
+  }
   const feet = {};
   ['left', 'right'].forEach((side) => {
     const leg = LEGS[side];
@@ -271,6 +280,39 @@ function countTouches(now, points) {
     if (touched && counting === 'on') touches.push({ t: now, side });
   });
   if (counting === 'on') showCounts(now);
+}
+
+// The points the after-the-drill count uses (hips to toes), in pixels, with
+// how sure the tracker is (0–1): the same numbers "Record numbers" keeps.
+function pixelPoints(points) {
+  const out = {};
+  REC_POINTS.forEach((i) => {
+    const p = points[i];
+    out[i] = { x: p.x * video.videoWidth, y: p.y * video.videoHeight, v: p.visibility ?? 1 };
+  });
+  return out;
+}
+
+// After Stop count: count the whole drill at once and show it next to the live count.
+function showReview() {
+  const r = reviewTouches(drillFrames);
+  $('review-left').textContent = String(r.left);
+  $('review-right').textContent = String(r.right);
+  $('review-total').textContent = String(r.left + r.right);
+  const unseen = Math.round(r.unseenMs / 1000);
+  const notes = [];
+  if (drillCut) notes.push('Only the first 10 minutes were counted.');
+  if (unseen >= 2) notes.push('His feet couldn\'t be seen for ' + unseen + ' seconds of the drill, so both counts may be low.');
+  $('review-note').textContent = notes.join(' ');
+  drillFrames = [];
+  drillCut = false;
+}
+
+function clearReview() {
+  drillFrames = [];
+  drillCut = false;
+  ['review-left', 'review-right', 'review-total'].forEach((id) => { $(id).textContent = '–'; });
+  $('review-note').textContent = '';
 }
 
 let lastTempoShown = 0;
@@ -300,6 +342,7 @@ function startCount() {
   clearInterval(countdownTimer);
   ['count-left', 'count-right', 'count-total'].forEach((id) => { $(id).textContent = '0'; });
   clearTempo();
+  clearReview();
   counting = 'countdown';
   let n = 3;
   $('count-go').textContent = 'Stop count';
@@ -319,7 +362,7 @@ function stopCount() {
   clearInterval(countdownTimer);
   const was = counting;
   counting = 'off';
-  if (was === 'on') { stopT = performance.now(); showTempo(stopT); }
+  if (was === 'on') { stopT = performance.now(); showTempo(stopT); showReview(); }
   $('count-go').textContent = 'Start count';
   $('count-state').textContent = was === 'on' ? 'Stopped. Compare with your count.' : '';
 }
@@ -329,6 +372,7 @@ function resetCounts() {
   counters.left.reset();
   counters.right.reset();
   ['count-left', 'count-right', 'count-total'].forEach((id) => { $(id).textContent = '0'; });
+  clearReview();
 }
 
 /* ---------- Auto start and stop (js/presence.js) ---------- */

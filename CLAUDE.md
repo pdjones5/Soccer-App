@@ -98,6 +98,11 @@ him, so everything he needs while playing must be **audible**.
     It's good front-on, but unreliable when the camera is at an angle, because MediaPipe swaps left and right.
     The owner says the real stand position is "in between". The next step is a slow, known recording
     at that angle: 4 left taps, a pause, then 4 right taps.
+  - **After-the-drill count** (`js/touch-review.js`, version `touch-review-1`, Dec 20): counts the whole
+    drill at Stop count, shown in the lab next to the live count. Built because angled recordings showed each
+    tap as two lifts (out, then back) plus whole-body bobs. Dec 20 angled recording: live 7/4, after the drill 6/6.
+    Next: owner's Test list runs (`cam-review`) and more recordings as FILES (pasted text can't be replayed),
+    scored with `node tools/camera/score.js` (real counts in `recordings/expected.json`).
   - Rep count doesn't work yet. It needs the mat, which is boxed until Christmas,
     with all six spots marked.
 - **Security review (Dec 20):** his name now only goes to on-device voices (`js/sound.js`).

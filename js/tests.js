@@ -101,6 +101,18 @@ const TESTS = [
           'Stop recording and Stop count. Write "4 slow left, pause, 4 slow right", then Save as file… and attach it in the chat with Claude.'
         ],
         fields: [['lab', 'Lab counted (left / right)']]
+      },
+      {
+        id: 'cam-review',
+        title: 'After-the-drill count (touch-review-1 or later)',
+        steps: [
+          'Check the version is touch-review-1 or later (close and reopen the app to update).',
+          'Before starting: his whole body, feet included, in the picture, with a little floor below. Left and right foot % near 100 while he stands still.',
+          'Start count, wait for "Go". He does 6 toe taps each foot, alternating, while you count. Stop count.',
+          'Note the live count and the "After the drill" count under it. Do 3 runs: two at the real stand angle, one somewhere else (front-on, or angled the other way).',
+          'For at least one run, also Start recording right after "Go" and Stop recording before Stop count. Write what he did, Save as file…, and attach it in the chat with Claude.'
+        ],
+        fields: [['run1', 'Run 1: live / after the drill (left / right)'], ['run2', 'Run 2: live / after the drill'], ['run3', 'Run 3 (other spot): live / after the drill'], ['mine', 'What he really did, if not 6 each']]
       }
     ]
   },

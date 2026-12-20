@@ -23,18 +23,37 @@ code the iPad runs. No packages to install: plain `node` is enough.
 | `check-sides.js <file>...` | How often the camera mixed up his left and right (should be near 0) |
 | `check-walking.js <file>...` | Hip movement before each touch (the walking check) |
 | `test-touch-counter.js` | Simulated tests for the touch counter, with PASS/FAIL for each |
+| `test-touch-review.js` | Simulated tests for the after-the-drill count (`js/touch-review.js`) |
+| `score.js` | Scores both counters against every recording with a known count (see below) |
 
 Example:
 
 ```bash
 node tools/camera/replay.js recordings/taps-dec16.txt
 node tools/camera/test-touch-counter.js
+node tools/camera/test-touch-review.js
+node tools/camera/score.js
 ```
+
+## Scoring against every recording
+
+`score.js` reads the real counts from `recordings/expected.json` (outside the
+repo, like the recordings), one entry per file:
+
+```json
+{ "footwork-rec 2026-12-20 0807.txt": { "left": 6, "right": 6, "from": 2500, "note": "alternate, angled" } }
+```
+
+`from` / `to` (ms, optional) are when he was in position, like Go and Stop
+count in the lab. A change to either counter should lower the total
+"off by", not just fix one recording.
 
 ## Recordings so far (kept outside the repo)
 
-| Recording | Setup | Done | Replays as (Normal) |
+| Recording | Setup | Done | Counted |
 | --- | --- | --- | --- |
 | Dec 15 | front camera, front-on | 6 toe taps each foot | 6 / 6 |
 | Dec 16 | front camera, front-on, walks in and out | 6 each | 7 / 6 (extra is him walking in before the countdown) |
 | Dec 16 (2) | front camera, angled ("in between", where the stand will likely sit) | 8 taps | 2 / 7 (unreliable: 189 left/right swaps) |
+| Dec 20 0807 | front camera, angled | 6 each, alternating | live 7 / 4; after the drill 6 / 6 |
+| Dec 20 (2), (3) | front camera, slightly different angle | 6 each, alternating | pasted, not files: read by eye only. (2) feet unseen for the first 10 s; (3) live 9 / 5 |

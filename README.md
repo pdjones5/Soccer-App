@@ -33,7 +33,7 @@ Plain HTML, CSS and JavaScript. No build step, no analytics. One dependency: Med
 | `js/gate.js` | The parent passcode |
 | `js/data.js` | Backup (save and restore) and delete-all |
 | `tests.html`, `js/tests.js` | Test list: untested items, results kept on that device, copy to share |
-| `camera.html`, `js/camera-lab.js`, `js/touch-counter.js`, `js/touch-stats.js`, `js/presence.js`, `js/reps.js`, `js/recorder.js`, `vendor/mediapipe/` | Camera lab: body-tracking test (parent-only) |
+| `camera.html`, `js/camera-lab.js`, `js/touch-counter.js`, `js/touch-review.js`, `js/touch-stats.js`, `js/presence.js`, `js/reps.js`, `js/recorder.js`, `vendor/mediapipe/` | Camera lab: body-tracking test (parent-only) |
 | `js/sync.js`, `js/firebase-config.js`, `firebase/firestore.rules` | Phone sync through Firebase (see below) |
 | `checks.html`, `js/checks.js` | Parent-only iPad checklist (Stage 0 tests, drill file status, event log), also behind the passcode |
 | `js/app.js` | Shared: offline support, sound on silent, Home Screen detection |
@@ -227,6 +227,16 @@ the stand's position lets the iPad see his feet well enough for touch counting.
   more than a second isn't counted (toe taps are quick). Tap Start count: after a 3-second countdown it counts
   until you tap Stop count, so stepping on and off isn't counted. Count 20 out
   loud and compare; change Sensitivity if it's off. Lab only for now.
+- **After the drill** (being tested): a second touch count, worked out when you
+  tap Stop count from the whole drill at once (`js/touch-review.js`). It
+  measures each foot against where that foot usually rests, so it adjusts to
+  the camera angle; it ignores both feet rising together (a bob or hop); and it
+  counts a tap's "out and back" (two lifts of the same foot close together) as
+  one tap. It also says if his feet couldn't be seen for part of the drill.
+  The numbers are kept in memory between Go and Stop count only, then dropped.
+  Known limits: one-foot taps quicker than 0.8 seconds apart, and alternating
+  taps faster than about 4 a second, may be undercounted. A drill longer than
+  10 minutes is only counted for its first 10 minutes (the lab says so).
 - **Balance and tempo** (from the same count): left/right split, touches a
   second, how even the gaps between touches were, and whether he sped up or
   slowed down in the second half. Parent information only, never a score.
