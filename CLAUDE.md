@@ -38,13 +38,19 @@ him, so everything he needs while playing must be **audible**.
    e.g. `'touch-fix-2'`). Add any new file to `ASSETS` in `sw.js`.
    (`drills.json` and `audio/voice/clips.json` refresh on their own, with no bump needed.)
 3. Check it in a browser (below).
-4. Commit and push to `main`. Pushing publishes the live site.
+4. **Review before every commit. This is required, because a push goes live straight away.**
+   - Run the `/code-review` skill on the uncommitted changes. Fix what it finds, or tell the owner
+     why a finding is being left.
+   - If the change made code harder to read, also run `/simplify`. Readable code is one of the owner's rules.
+   - In the summary to the owner, say that the review ran and what it found.
+   - Skip only for changes that are purely docs or text (no `.js`, `.html`, `.css` or `.json`).
+5. Commit and push to `main`. Pushing publishes the live site.
    ```bash
    git -c user.name="pdjones5" -c user.email="pdjones5@users.noreply.github.com" commit -m "..."
    git -c push.negotiate=true push -q origin main
    ```
    A "repository moved" notice on push is harmless.
-5. Tell the owner the new version name, so they can check it on the iPad
+6. Tell the owner the new version name, so they can check it on the iPad
    (Copy results shows it; close and reopen the app to update).
 
 ## Checking in a browser
