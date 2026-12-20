@@ -101,7 +101,9 @@ him, so everything he needs while playing must be **audible**.
   - Rep count doesn't work yet. It needs the mat, which is boxed until Christmas,
     with all six spots marked.
 - **Security review (Dec 20):** his name now only goes to on-device voices (`js/sound.js`).
-  Open, waiting on the owner: Firestore rules let *any* signed-in device add events, so someone with
-  the public config could add junk (they can't read anything). Fix idea: pin the iPad's device id in the rules.
+  Decided, leave as is: Firestore rules let *any* signed-in device add events, so someone with the public
+  config could add junk (they can't read anything). Low risk; the owner chose not to pin the iPad's device id.
+  Keep the Firebase project on the free Spark plan (no billing), so abuse can't cost money. Don't raise it again
+  unless something changes (for example billing is added or real junk shows up).
 - **Later:** ball on mat and zone coverage (both need the mat).
   Moving lab counts into real drills waits on accuracy and the owner's go-ahead.
