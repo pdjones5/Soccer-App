@@ -116,5 +116,7 @@ him, so everything he needs while playing must be **audible**.
   pass, the angled one fails (on distance, 24% further). The facing check only catches big angles (about 40°+):
   hip width is too jumpy to see smaller ones, and it can't tell left from right. Not yet tested on the iPad
   (Test list → cam-setup).
+- **Mat guide (Dec 25):** the mat is out. Its 17 printed patterns are in PRD section 7 ("Printed mat patterns").
+  Not loaded into `drills.json` yet: waiting on the owner's go-ahead. Use the existing `diagram.routes` format.
 - **Later:** ball on mat and zone coverage (both need the mat).
   Moving lab counts into real drills waits on accuracy and the owner's go-ahead.

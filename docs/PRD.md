@@ -141,7 +141,35 @@ Both feet, combined (Challenge)
 * Kick-over and pull-back (8 reps): knock the ball across with the inside of one foot, pull back with the sole of the same foot, then the other side
 * Linked combo (L-drag into pull-push) (8 reps): chain two moves using a different foot for each
 * Three-move chain (8 reps): link three moves across both feet without the ball leaving the mat, then reverse the order
-* Mat footprint pattern (varies): follow the printed footstep sequence on the mat while controlling the ball. This is a placeholder until the real patterns are known.
+* Mat footprint pattern (varies): replaced by the 17 printed patterns below, now that the mat guide is known.
+
+Printed mat patterns (from the mat's guide sheet, added Dec 25)
+The mat has six numbered zones in two rows, with arrows along every route:
+
+    3  4  5
+    2  1  6
+
+Zone 1 (the ball) is the start spot. The guide sheet shows 17 patterns. Each is a route through the zones, mostly starting and ending at 1. Left-foot patterns use the left side of the mat (2 and 3) and right-foot patterns the right side (5 and 6).
+
+* Left-foot dribble: 1 > 2 > 1
+* Right-foot dribble: 1 > 6 > 1
+* Left-foot diagonal: 1 > 3 > 1
+* Right-foot diagonal: 1 > 5 > 1
+* Left-foot L-shape: 1 > 4 > 1 > 2 > 1
+* Right-foot L-shape: 1 > 4 > 1 > 6 > 1
+* Double-foot lateral dribble: 2 > 1 > 6 > 1 > 2, then 3 > 4 > 5 > 4 > 3
+* Single-foot vertical pull: 2 > 3 > 2, 1 > 4 > 1, 6 > 5 > 6
+* Left-foot square, clockwise: 1 > 2 > 3 > 4 > 1
+* Right-foot square, clockwise: 1 > 4 > 5 > 6 > 1
+* Left-foot square, anticlockwise: 1 > 4 > 3 > 2 > 1
+* Right-foot square, anticlockwise: 1 > 6 > 5 > 4 > 1
+* Left/right-foot V-shape: 1 > 3 > 1 > 5 > 1
+* Left-foot triangle, clockwise: 1 > 2 > 3 > 1
+* Left-foot triangle, anticlockwise: 1 > 3 > 2 > 1
+* Right-foot triangle, clockwise: 1 > 5 > 6 > 1
+* Right-foot triangle, anticlockwise: 1 > 6 > 5 > 1
+
+Left and right versions of the same shape pair up as one one-foot drill: the right set on the right side, then "switch feet" and the left set on the left side. Some patterns are already covered: V-shape (V-Runs), the L-shapes (L-Pulls, both feet), and the bottom half of the lateral dribble (Line Insides). The patterns' wording and demos in the app are written originally for this app.
 
 The library is a simple editable data file (name, level, foot mode, duration, cues, metric) so the mat's real drills can be added after Christmas without changing code. Drill descriptions and demos are written originally for this app.
 8. Measurement
@@ -255,7 +283,7 @@ These are proposals, not decisions. Confirm or change each one.
 * Camera priorities: proposed order in section 8. Confirm or reorder.
 * Weaker foot: is one foot noticeably weaker? If so, the default routines could weight that side.
 * Starting level: proposed to start at Core with an optional warm-up. Adjustable by you in the parent view.
-* Mat guide: unknown until it is unwrapped. The drill library is built to take its patterns afterward.
+* Mat guide: known (Dec 25). Its 17 patterns are listed in section 7 and are loaded into the drill data file in the next step.
 
 13. Risks
 
