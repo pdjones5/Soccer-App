@@ -413,49 +413,50 @@
       "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Use only the outside of your foot"]
     },
     {
-      "id": "line-insides",
+      "id": "line-insides-both-lines",
       "name": "Line Insides",
-      "level": "core",
-      "footMode": "alternating",
-      "duration": { "seconds": 30 },
-      "cues": [
-        "Along the bottom line: from 1 out to 2, back through 1, out to 6, and back.",
-        "Push the ball across with the inside of each foot, left and right.",
-        "Head up between touches."
-      ],
-      "diagram": { "routes": [[1, 2, 1, 6, 1]] },
-      "metric": "lengths",
-      "progression": ["Slow and controlled", "Faster touches", "Eyes up", "Stop the ball dead on each number"]
-    },
-    {
-      "id": "l-pulls",
-      "name": "L-Pulls",
-      "level": "core",
-      "footMode": "combined",
-      "duration": { "seconds": 40 },
-      "cues": [
-        "From 1, dribble up the middle line towards 4.",
-        "Pull the ball back with your sole to 1, then step it out along the line to 2.",
-        "Bring it back to 1 and do the same out to 6. Keep switching sides."
-      ],
-      "diagram": { "routes": [[1, 4, 1, 2, 1], [1, 4, 1, 6, 1]] },
-      "metric": "L-pulls",
-      "progression": ["Slow and controlled", "Faster pulls", "Eyes up", "Pull with one foot, step out with the other"]
-    },
-    {
-      "id": "v-runs",
-      "name": "V-Runs",
       "level": "challenge",
       "footMode": "alternating",
       "duration": { "seconds": 40 },
       "cues": [
-        "From 1, dribble up the diagonal to 3, then back to 1.",
-        "Then up the other diagonal to 5, and back to 1.",
-        "Alternate your feet, using the insides. Head up."
+        "Start on 2. Along the bottom line: across to 6 and back to 2.",
+        "Then the top line: 3 across to 5 and back to 3.",
+        "Push the ball across with the insides of both feet. Head up between touches."
       ],
-      "diagram": { "routes": [[1, 3, 1, 5, 1]] },
+      "diagram": { "routes": [[2, 1, 6, 1, 2], [3, 4, 5, 4, 3]] },
+      "metric": "lengths",
+      "progression": ["Plain touches, slow and controlled", "Add a technique: sole rolls, inside-outside, L-drags or pull-pushes", "At a steady tempo", "Eyes up", "React to the coach's calls"]
+    },
+    {
+      "id": "l-pulls-one-foot",
+      "name": "L-Pulls",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Each foot has its own side of the mat.",
+        "Start on 1. Dribble up the middle line to 4, then pull the ball back to 1 with your sole.",
+        "Then out along the bottom line and back: your right foot goes out to 6, your left foot out to 2.",
+        "One foot the whole set."
+      ],
+      "diagram": { "routes": [[1, 4, 1, 6, 1], [1, 4, 1, 2, 1]], "caption": "Right foot: 1 → 4 → 1 → 6 → 1. Left foot: 1 → 4 → 1 → 2 → 1." },
+      "metric": "L-pulls",
+      "progression": ["Plain touches, slow and controlled", "Add a technique: sole rolls, inside-outside, L-drags or pull-pushes", "At a steady tempo", "Eyes up", "React to the coach's calls"]
+    },
+    {
+      "id": "v-runs",
+      "name": "V-Runs",
+      "level": "core",
+      "footMode": "alternating",
+      "duration": { "seconds": 40 },
+      "cues": [
+        "Start on 1.",
+        "Left foot: up the diagonal to 3 and back to 1. Right foot: up the other diagonal to 5 and back.",
+        "Left side, then right side. Keep it going."
+      ],
+      "diagram": { "routes": [[1, 3, 1, 5, 1]], "caption": "Left foot: 1 → 3 → 1. Right foot: 1 → 5 → 1." },
       "metric": "V-runs",
-      "progression": ["Slow and controlled", "Faster runs", "Eyes up", "Turn at each corner with a sole pull"]
+      "progression": ["Plain touches, slow and controlled", "Add a technique: sole rolls, inside-outside, L-drags or pull-pushes", "At a steady tempo", "Eyes up", "React to the coach's calls"]
     },
     {
       "id": "all-directions",
@@ -472,6 +473,117 @@
       "diagram": { "routes": [[1, 2], [1, 3], [1, 4], [1, 5], [1, 6]], "dashed": true },
       "metric": "spots reached",
       "progression": ["Slow and controlled", "Faster calls", "Eyes up", "Outside of the foot back to 1"]
+    },
+    {
+      "id": "side-dribble",
+      "name": "Side Dribble",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Each foot has its own side of the mat.",
+        "Start on 1.",
+        "Right foot: dribble out to 6 and back to 1. Left foot: out to 2 and back.",
+        "Small touches. Turn the ball on the number."
+      ],
+      "diagram": { "routes": [[1, 6, 1], [1, 2, 1]], "caption": "Right foot: 1 → 6 → 1. Left foot: 1 → 2 → 1." },
+      "metric": "out-and-backs",
+      "progression": ["Plain touches, slow and controlled", "Add a technique: sole rolls, inside-outside, L-drags or pull-pushes", "At a steady tempo", "Eyes up", "React to the coach's calls"]
+    },
+    {
+      "id": "diagonals",
+      "name": "Diagonals",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Each foot has its own side of the mat.",
+        "Start on 1.",
+        "Right foot: up the diagonal to 5 and back to 1. Left foot: up the diagonal to 3 and back.",
+        "Keep the ball close as you turn."
+      ],
+      "diagram": { "routes": [[1, 5, 1], [1, 3, 1]], "caption": "Right foot: 1 → 5 → 1. Left foot: 1 → 3 → 1." },
+      "metric": "diagonals",
+      "progression": ["Plain touches, slow and controlled", "Add a technique: sole rolls, inside-outside, L-drags or pull-pushes", "At a steady tempo", "Eyes up", "React to the coach's calls"]
+    },
+    {
+      "id": "vertical-pulls",
+      "name": "Vertical Pulls",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Start on 2.",
+        "Roll the ball up the line to 3 with your sole, then pull it back to 2.",
+        "Then the same from 1 up to 4, and from 6 up to 5. One foot the whole set."
+      ],
+      "diagram": { "routes": [[2, 3, 2], [1, 4, 1], [6, 5, 6]], "caption": "Each foot: 2 → 3 → 2, 1 → 4 → 1, 6 → 5 → 6." },
+      "metric": "pulls",
+      "progression": ["Plain touches, slow and controlled", "Add a technique: sole rolls, inside-outside, L-drags or pull-pushes", "At a steady tempo", "Eyes up", "React to the coach's calls"]
+    },
+    {
+      "id": "triangles-clockwise",
+      "name": "Clockwise Triangles",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Each foot has its own side of the mat.",
+        "Start on 1. Follow the arrows round.",
+        "Right foot: up to 5, down to 6, back to 1.",
+        "Left foot: out to 2, up to 3, then down the diagonal to 1."
+      ],
+      "diagram": { "routes": [[1, 5, 6, 1], [1, 2, 3, 1]], "caption": "Right foot: 1 → 5 → 6 → 1. Left foot: 1 → 2 → 3 → 1." },
+      "metric": "triangles",
+      "progression": ["Plain touches, slow and controlled", "Add a technique: sole rolls, inside-outside, L-drags or pull-pushes", "At a steady tempo", "Eyes up", "React to the coach's calls"]
+    },
+    {
+      "id": "triangles-anticlockwise",
+      "name": "Anticlockwise Triangles",
+      "level": "core",
+      "footMode": "right",
+      "duration": { "seconds": 30 },
+      "cues": [
+        "Each foot has its own side of the mat.",
+        "Start on 1. The same triangles, the other way round.",
+        "Right foot: out to 6, up to 5, then down the diagonal to 1.",
+        "Left foot: up to 3, down to 2, back to 1."
+      ],
+      "diagram": { "routes": [[1, 6, 5, 1], [1, 3, 2, 1]], "caption": "Right foot: 1 → 6 → 5 → 1. Left foot: 1 → 3 → 2 → 1." },
+      "metric": "triangles",
+      "progression": ["Plain touches, slow and controlled", "Add a technique: sole rolls, inside-outside, L-drags or pull-pushes", "At a steady tempo", "Eyes up", "React to the coach's calls"]
+    },
+    {
+      "id": "squares-clockwise",
+      "name": "Clockwise Squares",
+      "level": "challenge",
+      "footMode": "right",
+      "duration": { "seconds": 40 },
+      "cues": [
+        "Each foot has its own side of the mat.",
+        "Start on 1. Sharp turns at every corner.",
+        "Right foot: up to 4, across to 5, down to 6, back to 1.",
+        "Left foot: out to 2, up to 3, across to 4, back down to 1."
+      ],
+      "diagram": { "routes": [[1, 4, 5, 6, 1], [1, 2, 3, 4, 1]], "caption": "Right foot: 1 → 4 → 5 → 6 → 1. Left foot: 1 → 2 → 3 → 4 → 1." },
+      "metric": "squares",
+      "progression": ["Plain touches, slow and controlled", "Add a technique: sole rolls, inside-outside, L-drags or pull-pushes", "At a steady tempo", "Eyes up", "React to the coach's calls"]
+    },
+    {
+      "id": "squares-anticlockwise",
+      "name": "Anticlockwise Squares",
+      "level": "challenge",
+      "footMode": "right",
+      "duration": { "seconds": 40 },
+      "cues": [
+        "Each foot has its own side of the mat.",
+        "Start on 1. The same squares, the other way round.",
+        "Right foot: out to 6, up to 5, across to 4, back down to 1.",
+        "Left foot: up to 4, across to 3, down to 2, back to 1."
+      ],
+      "diagram": { "routes": [[1, 6, 5, 4, 1], [1, 4, 3, 2, 1]], "caption": "Right foot: 1 → 6 → 5 → 4 → 1. Left foot: 1 → 4 → 3 → 2 → 1." },
+      "metric": "squares",
+      "progression": ["Plain touches, slow and controlled", "Add a technique: sole rolls, inside-outside, L-drags or pull-pushes", "At a steady tempo", "Eyes up", "React to the coach's calls"]
     }
   ]
 }

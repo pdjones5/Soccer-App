@@ -116,7 +116,15 @@ him, so everything he needs while playing must be **audible**.
   pass, the angled one fails (on distance, 24% further). The facing check only catches big angles (about 40°+):
   hip width is too jumpy to see smaller ones, and it can't tell left from right. Not yet tested on the iPad
   (Test list → cam-setup).
-- **Mat guide (Dec 25):** the mat is out. Its 17 printed patterns are in PRD section 7 ("Printed mat patterns").
-  Not loaded into `drills.json` yet: waiting on the owner's go-ahead. Use the existing `diagram.routes` format.
+- **Mat guide (Dec 25, version `mat-patterns-1`):** the 17 printed patterns (PRD section 7) are in `drills.json`
+  as 10 drills: left/right pairs are one one-foot drill (right foot on the 5/6 side, left on the 2/3 side).
+  Reused: L-Pulls (now one-foot), V-Runs (now Core), Line Insides (now both lines, Challenge). New: Side Dribble,
+  Diagonals, Vertical Pulls, Clockwise/Anticlockwise Triangles, Clockwise/Anticlockwise Squares. Levels are a
+  starting point the owner will review (Test list → mat). Progression lists are filled in but not shown in the app.
+  Voice zone calls ("two, three, back to one") are in the PRD but NOT built: proposal sent, waiting on the owner's OK.
+  L-Pulls and Line Insides got new ids (`l-pulls-one-foot`, `line-insides-both-lines`) because a rep changed, so old
+  bests aren't compared with a different drill. Known gap for rep counting: paired drills list both sides' routes in
+  `diagram.routes`, so the Camera lab rep counter accepts either side, and multi-part drills (Line Insides,
+  Vertical Pulls) count each part as a rep. Fix (routes per side / per full rep) when reps are tuned.
 - **Later:** ball on mat and zone coverage (both need the mat).
   Moving lab counts into real drills waits on accuracy and the owner's go-ahead.

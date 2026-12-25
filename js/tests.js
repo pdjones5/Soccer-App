@@ -130,6 +130,25 @@ const TESTS = [
     ]
   },
   {
+    id: 'mat',
+    title: 'Mat patterns (the guide sheet\'s 17 patterns)',
+    intro: 'With the mat out. Open each drill from the drill list (Challenge ones are marked). For one-foot drills: right foot on the right side of the mat, left foot on the left side.',
+    items: [
+      { id: 'mat-side', title: 'Side Dribble (1→6→1 right foot, 1→2→1 left)', steps: ['The picture matches the guide sheet, the voice intro is clear, and he can follow it from the mat.'] },
+      { id: 'mat-diag', title: 'Diagonals (1→5→1 right foot, 1→3→1 left)', steps: ['The picture matches the guide sheet, the voice intro is clear, and he can follow it from the mat.'] },
+      { id: 'mat-lpulls', title: 'L-Pulls, now one foot (1→4→1→6→1 right, 1→4→1→2→1 left)', steps: ['The picture matches the guide sheet, the voice intro is clear, and he can follow it from the mat.'] },
+      { id: 'mat-vruns', title: 'V-Runs, now Core (left foot to 3, right foot to 5)', steps: ['The picture matches the guide sheet, the voice intro is clear, and he can follow it from the mat.'] },
+      { id: 'mat-vert', title: 'Vertical Pulls (2→3, 1→4, 6→5 with the sole)', steps: ['The picture matches the guide sheet, the voice intro is clear, and he can follow it from the mat.'] },
+      { id: 'mat-tri-cw', title: 'Clockwise Triangles (1→5→6→1 right, 1→2→3→1 left)', steps: ['The picture matches the guide sheet, the voice intro is clear, and he can follow it from the mat.'] },
+      { id: 'mat-tri-acw', title: 'Anticlockwise Triangles (1→6→5→1 right, 1→3→2→1 left)', steps: ['The picture matches the guide sheet, the voice intro is clear, and he can follow it from the mat.'] },
+      { id: 'mat-sq-cw', title: 'Clockwise Squares, Challenge (1→4→5→6→1 right, 1→2→3→4→1 left)', steps: ['The picture matches the guide sheet, the voice intro is clear, and he can follow it from the mat.'] },
+      { id: 'mat-sq-acw', title: 'Anticlockwise Squares, Challenge (1→6→5→4→1 right, 1→4→3→2→1 left)', steps: ['The picture matches the guide sheet, the voice intro is clear, and he can follow it from the mat.'] },
+      { id: 'mat-lateral', title: 'Line Insides, now Challenge (bottom line 2→6→2, then top line 3→5→3)', steps: ['The picture matches the guide sheet, the voice intro is clear, and he can follow it from the mat.'] },
+      { id: 'mat-routine', title: 'Today\'s routine includes some mat patterns, and still has one-foot and both-feet drills', steps: ['One-foot pattern drills start with his weaker foot: at "Switch feet" he moves to the other side of the mat.'] },
+      { id: 'mat-levels', title: 'Do the levels feel right for him?', steps: ['Core: dribbles, diagonals, L-shapes, V-shape, triangles, vertical pulls. Challenge: squares and Line Insides. Note any that feel too easy or too hard.'], fields: [['easy', 'Too easy'], ['hard', 'Too hard']] }
+    ]
+  },
+  {
     id: 'dry',
     title: 'Dry run (before Christmas Eve)',
     intro: 'On the iPad, on the stand, with the mat, opened from the Home Screen icon. About 30 minutes. First open the app twice so it updates.',

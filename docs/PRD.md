@@ -96,14 +96,14 @@ Fast follow
 
 * Camera-based analysis (see section 8)
 * Custom drills
-* Mat-specific drills once the printed patterns are known
+* Mat patterns: the 17 printed patterns in section 7 (confirmed for v1)
 
 Later ideas
 
 * Return-net drills
 * Printable drill cards that mirror the app
 
-7. Drill library (22 drills)
+7. Drill library (22 technique drills and 17 mat patterns)
 Every drill has a foot mode: one foot (right), one foot (left), both feet alternating or both feet combined. One-foot drills run a right set and then a left set, with the coach voice calling the switch. Each drill has a progression ladder: slow and controlled, then tempo target, then eyes up, then reaction cue. The default routine starts at Core level, with an optional skippable warm-up (basic toe taps are warm-up only, since they are too easy for him).
 One foot (Core)
 
@@ -169,9 +169,21 @@ Zone 1 (the ball) is the start spot. The guide sheet shows 17 patterns. Each is 
 * Right-foot triangle, clockwise: 1 > 5 > 6 > 1
 * Right-foot triangle, anticlockwise: 1 > 6 > 5 > 1
 
-Left and right versions of the same shape pair up as one one-foot drill: the right set on the right side, then "switch feet" and the left set on the left side. Some patterns are already covered: V-shape (V-Runs), the L-shapes (L-Pulls, both feet), and the bottom half of the lateral dribble (Line Insides). The patterns' wording and demos in the app are written originally for this app.
+Proposed levels (confirmed by the owner on Dec 25 as a starting point, to be reviewed as he plays; he is 10 and has played for years):
 
-The library is a simple editable data file (name, level, foot mode, duration, cues, metric) so the mat's real drills can be added after Christmas without changing code. Drill descriptions and demos are written originally for this app.
+* Core: dribbles, diagonals, L-shapes, V-shape, triangles (all four), single-foot vertical pull
+* Challenge: squares (all four) and the double-foot lateral dribble
+
+How the app uses the mat patterns:
+
+* Pattern plus technique: the routes are simple, so the challenge comes in layers. Each pattern runs first with a plain touch, then with a technique from the library (sole roll, inside-outside, L-drag, pull-push), then at a tempo target, eyes up, and finally with a reaction cue. These layers are each drill's "progression" list.
+* Foot rule: one-foot patterns come in left and right versions. Each left and right pair is one one-foot drill: one set on each side ("switch feet" between), with the right foot on the right side of the mat (5 and 6) and the left foot on the left side (2 and 3). The session builder runs both sides and keeps the foot-mix rule.
+* Voice and display: the screen shows the route on the zone map, and the coach voice calls the zones ("two, three, back to one") so he can keep his eyes on the ball.
+* Camera (fast follow): with six fixed zones, zone coverage and pattern completion become concrete checks.
+
+In the drill data file the 17 patterns are 10 drills. Three existing drills were reused rather than duplicated: L-Pulls (now the one-foot L-shape), V-Runs (the V-shape) and Line Insides (now the full double-foot lateral dribble, both lines). Seven are new: Side Dribble, Diagonals, Vertical Pulls, Clockwise Triangles, Anticlockwise Triangles, Clockwise Squares and Anticlockwise Squares. The patterns' wording and demos in the app are written originally for this app.
+
+The library is a simple editable data file (name, level, foot mode, duration, cues, metric, and an optional route as a list of mat zones) so new drills can be added without changing code. Drill descriptions and demos are written originally for this app.
 8. Measurement
 Visible to the child: only his personal-bests log and the current drill's timer and cues.
 Parent-only (hidden from him, never used to trigger anything):
@@ -268,7 +280,7 @@ Stage 5: Hardening and buffer (days 21 to 23)
 
 After Christmas
 
-* Add the mat's real printed patterns and guide drills to the data file
+* Add any further guide drills to the data file (the 17 printed patterns are already in section 7)
 * Camera work in small steps: camera preview and permissions, then pose-tracking prototype, then touch counting, then balance and tempo, then the rest of the list in section 8
 * Optional: custom drills, return-net drills
 
@@ -283,7 +295,7 @@ These are proposals, not decisions. Confirm or change each one.
 * Camera priorities: proposed order in section 8. Confirm or reorder.
 * Weaker foot: is one foot noticeably weaker? If so, the default routines could weight that side.
 * Starting level: proposed to start at Core with an optional warm-up. Adjustable by you in the parent view.
-* Mat guide: known (Dec 25). Its 17 patterns are listed in section 7 and are loaded into the drill data file in the next step.
+* Mat guide: now known: 17 patterns on a six-zone grid (section 7). The zone layout and printed lines match the real mat, and every route follows them. The proposed levels are confirmed as a starting point and will be reviewed as he plays. The 17 patterns are confirmed for v1.
 
 13. Risks
 

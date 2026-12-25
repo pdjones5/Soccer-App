@@ -182,6 +182,35 @@ again" replays them.
 Spots: 1 bottom middle, 2 bottom-left, 3 top-left, 4 top-middle,
 5 top-right, 6 bottom-right.
 
+## Mat patterns
+
+The mat's guide sheet has 17 printed patterns (listed in `docs/PRD.md`,
+section 7). In the app they're 10 drills, because each left-foot pattern
+and its right-foot mirror are one one-foot drill: the right foot works the
+right side of the mat (5 and 6), "Switch feet", then the left foot works
+the left side (2 and 3). In a routine the weaker foot goes first.
+
+| Drill | Level | Patterns |
+|---|---|---|
+| Side Dribble | Core | 1→6→1 and 1→2→1 |
+| Diagonals | Core | 1→5→1 and 1→3→1 |
+| L-Pulls | Core | the L-shapes, 1→4→1→6→1 and 1→4→1→2→1 |
+| V-Runs | Core | V-shape 1→3→1→5→1 (left foot to 3, right foot to 5) |
+| Vertical Pulls | Core | 2→3→2, 1→4→1, 6→5→6 (sole pulls) |
+| Clockwise Triangles | Core | 1→5→6→1 and 1→2→3→1 |
+| Anticlockwise Triangles | Core | 1→6→5→1 and 1→3→2→1 |
+| Clockwise Squares | Challenge | 1→4→5→6→1 and 1→2→3→4→1 |
+| Anticlockwise Squares | Challenge | 1→6→5→4→1 and 1→4→3→2→1 |
+| Line Insides | Challenge | lateral dribble 2→1→6→1→2, then 3→4→5→4→3 |
+
+L-Pulls, V-Runs and Line Insides were existing drills, changed to match
+the guide. V-Runs kept its bests. L-Pulls (now one foot) and Line Insides
+(now both lines) changed what a rep means, so they start with fresh bests. The levels are a
+starting point: change `"level"` in `drills.json` if one feels too easy or
+too hard. Each pattern drill's `"progression"` lists the next layers
+(plain touches, then a technique, tempo, eyes up, reaction calls); the app
+doesn't show these yet.
+
 ## Camera lab (test)
 
 Parent view → "Camera lab (test)". A parent-only test page: the back camera's
